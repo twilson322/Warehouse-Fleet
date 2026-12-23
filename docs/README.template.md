@@ -1,4 +1,4 @@
-# Cube-Storage Warehouse Fleet Digital Twin
+# Warehouse Robots
 
 Up to {largestFleet} robots that dig out, fetch and return bins on a rail grid without touching, even when one breaks down. A MATLAB model of one robot sets how it may drive, and a C++ engine plans the fleet.
 

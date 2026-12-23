@@ -16,7 +16,7 @@ import numpy as np
 from page_export import load, require, rounded, write
 
 BREAKDOWN_MINUTES = 15
-OPENING = {"size": 14, "robots": 12, "ports": 6, "chargers": 4, "seed": 3}
+OPENING = {"size": 12, "stackHeight": 5, "robots": 11, "ports": 6, "chargers": 4, "seed": 3}
 STOP = {"start": 200, "pace": 3, "slow": 0.5, "mostTries": 80, "setup": {"size": 24, "robots": 36, "ports": 14, "chargers": 8, "seed": 5}}
 
 

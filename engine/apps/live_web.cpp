@@ -12,6 +12,7 @@ namespace {
 constexpr int kSlots = 6, kMostRobots = 128, kValues = 4;
 std::unique_ptr<Warehouse> slots[kSlots];
 float sights[kMostRobots * kValues];
+float hoists[kMostRobots * 2];
 int edge_cells[256];
 
 enum Look { kDrivingEmpty, kDrivingLoaded, kAtStack, kAtPort, kCharging, kBroken, kWaiting };
@@ -26,7 +27,7 @@ Look lookOf(const Sight& s) {
 
 extern "C" {
 
-void live_create(int slot, int size, int robots, int ports, int chargers, int seed, int room_to_stop) {
+void live_create(int slot, int size, int robots, int ports, int chargers, int seed, int room_to_stop, int stack_height) {
   Parameters p;
   p.width = p.height = size;
   p.robots = std::min(robots, kMostRobots);
@@ -34,6 +35,7 @@ void live_create(int slot, int size, int robots, int ports, int chargers, int se
   p.chargers = chargers;
   p.seed = unsigned(seed);
   p.can_always_stop = room_to_stop;
+  p.stack_height = stack_height;
   slots[slot] = std::make_unique<Warehouse>(p);
 }
 
@@ -45,6 +47,7 @@ int live_look(int slot, double time) {
   const int robots = w.parameters().robots;
   for (int n = 0; n < robots; ++n) {
     const Sight s = w.look(n, time);
+    hoists[n * 2] = float(s.hoist), hoists[n * 2 + 1] = s.carries;
     sights[n * kValues] = float(s.x), sights[n * kValues + 1] = float(s.y), sights[n * kValues + 2] = float(lookOf(s)), sights[n * kValues + 3] = 0;
   }
   constexpr float kTouching = 1 - 1e-3f;  // cells between centers
@@ -55,6 +58,9 @@ int live_look(int slot, double time) {
   return robots;
 }
 float* live_sights() { return sights; }
+// How far each robot's gripper is lowered, and whether it holds a bin, as of the last look.
+float* live_hoists() { return hoists; }
+int live_stack(int slot, int cell) { return slots[slot]->stackSize(cell); }
 
 double live_throughput(int slot, double from, double to) { return slots[slot]->throughput(from, to); }
 

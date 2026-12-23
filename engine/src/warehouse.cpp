@@ -441,6 +441,11 @@ Sight Warehouse::look(int number, double time) const {
     out.task = leg.stop.task, out.carries = leg.stop.carries, out.busy = true;
     for (const Run& run : leg.runs)
       if (run.depart <= time) follow(run.from, run.to, cellsOf(run), run.depart);
+    if (time < leg.end.time || leg.stop.task == Task::kPort || leg.stop.task == Task::kCharge) continue;
+    // Half of the stay goes into lowering the gripper and half into raising it. The bin changes hands in between.
+    const double part = std::min(1.0, (time - leg.end.time) / (leg.done - leg.end.time));
+    out.hoist = 1 - std::abs(2 * part - 1);
+    if (part >= 0.5) out.carries = !leg.stop.carries;
   }
   if (!breakdowns_.empty())
     for (size_t i = 0; i < breakdowns_.size(); ++i)

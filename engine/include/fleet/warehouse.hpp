@@ -29,7 +29,12 @@ struct DrivenRun {
 };
 
 // Where a robot is and what it is doing, for drawing.
-struct Sight { double x = 0, y = 0; bool drives = false, carries = false, broken = false; Task task = Task::kDig; bool busy = false; };
+struct Sight {
+  double x = 0, y = 0;  // cells
+  bool drives = false, carries = false, broken = false, busy = false;
+  Task task = Task::kDig;
+  double hoist = 0;  // how far the gripper is lowered, from 0 inside the robot to 1 on top of the stack
+};
 
 struct Delivery { double ordered = 0, picked = 0; int dug = 0; };
 

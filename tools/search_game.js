@@ -14,7 +14,7 @@ const MOST = { robots: 48, ports: 20, chargers: 14 };
 require(path.join(folder, 'fleet-engine.js'))({ wasmBinary: fs.readFileSync(path.join(folder, 'fleet-engine.wasm')) }).then(engine => {
   const price = w => w.robots * game.prices.robots + w.ports * game.prices.ports + w.chargers * game.prices.chargers;
   const rate = w => {
-    engine._live_create(0, game.size, w.robots, w.ports, w.chargers, game.seed, 1);
+    engine._live_create(0, game.size, w.robots, w.ports, w.chargers, game.seed, 1, 10);
     engine._live_run(0, 60 * game.countTo);
     return engine._live_throughput(0, 60 * game.countFrom, 60 * game.countTo);
   };
