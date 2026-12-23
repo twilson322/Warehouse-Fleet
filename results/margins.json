@@ -1,0 +1,14 @@
+[
+  {"room_to_stop": false, "seed": 11, "throughput": 2178, "dug": 2.80211, "drive": 0.314334, "hoist": 0.244646, "port": 0.191788, "charge": 0.167286, "wait": 0.0819462, "broken": 0, "lowest_charge": 0.286689},
+  {"room_to_stop": true, "seed": 11, "throughput": 2165, "dug": 2.83834, "drive": 0.311654, "hoist": 0.244988, "port": 0.190575, "charge": 0.165733, "wait": 0.0870496, "broken": 0, "lowest_charge": 0.26759},
+  {"room_to_stop": false, "seed": 12, "throughput": 2196, "dug": 2.85701, "drive": 0.317008, "hoist": 0.25326, "port": 0.193148, "charge": 0.15237, "wait": 0.084214, "broken": 0, "lowest_charge": 0.285882},
+  {"room_to_stop": true, "seed": 12, "throughput": 2182, "dug": 2.86159, "drive": 0.31618, "hoist": 0.252462, "port": 0.192272, "charge": 0.149883, "wait": 0.089204, "broken": 0, "lowest_charge": 0.277309},
+  {"room_to_stop": false, "seed": 13, "throughput": 2204, "dug": 2.88838, "drive": 0.32313, "hoist": 0.255015, "port": 0.194126, "charge": 0.14249, "wait": 0.0852384, "broken": 0, "lowest_charge": 0.276627},
+  {"room_to_stop": true, "seed": 13, "throughput": 2186, "dug": 2.88701, "drive": 0.320887, "hoist": 0.252918, "port": 0.192698, "charge": 0.143335, "wait": 0.0901615, "broken": 0, "lowest_charge": 0.277453},
+  {"room_to_stop": false, "seed": 14, "throughput": 2184, "dug": 2.88416, "drive": 0.312758, "hoist": 0.252234, "port": 0.19216, "charge": 0.161074, "wait": 0.0817739, "broken": 0, "lowest_charge": 0.209869},
+  {"room_to_stop": true, "seed": 14, "throughput": 2162, "dug": 2.85245, "drive": 0.31576, "hoist": 0.247715, "port": 0.19013, "charge": 0.160026, "wait": 0.0863686, "broken": 0, "lowest_charge": 0.238938},
+  {"room_to_stop": false, "seed": 15, "throughput": 2219, "dug": 2.83912, "drive": 0.315244, "hoist": 0.25284, "port": 0.195146, "charge": 0.154896, "wait": 0.0818732, "broken": 0, "lowest_charge": 0.286111},
+  {"room_to_stop": true, "seed": 15, "throughput": 2195, "dug": 2.83098, "drive": 0.316718, "hoist": 0.24666, "port": 0.193088, "charge": 0.155805, "wait": 0.0877286, "broken": 0, "lowest_charge": 0.280933},
+  {"room_to_stop": false, "seed": 16, "throughput": 2079, "dug": 2.95863, "drive": 0.30032, "hoist": 0.245005, "port": 0.182723, "charge": 0.195848, "wait": 0.0761043, "broken": 0, "lowest_charge": 0.181151},
+  {"room_to_stop": true, "seed": 16, "throughput": 2064, "dug": 2.94283, "drive": 0.3002, "hoist": 0.241878, "port": 0.181636, "charge": 0.195115, "wait": 0.08117, "broken": 0, "lowest_charge": 0.176302}
+]

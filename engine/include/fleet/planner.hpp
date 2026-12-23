@@ -1,0 +1,82 @@
+#pragma once
+#include <optional>
+#include <vector>
+
+#include "fleet/motion.hpp"
+
+namespace fleet {
+
+// One robot's claim on a cell. `commit` is the last moment it could choose not to enter, and `last` the last moment
+// it could choose to stay. Whoever comes next must not be committed before `last`.
+struct Booking {
+  double enter = 0, leave = 0, commit = 0, last = 0;
+  int robot = -1;
+};
+
+struct Run {
+  int from = 0, to = 0;  // cells
+  double depart = 0;
+};
+
+struct Place {
+  int cell = 0;
+  double since = -kNever, commit = -kNever;  // when it began to cover the cell, and could last have avoided it
+  double time = 0;                           // free to go from here on
+  int axis = 0;                              // rails it stands on: 0 either, 1 along x, 2 along y
+};
+
+struct Leg {
+  std::vector<Run> runs;
+  Place end;  // time holds the arrival
+};
+
+// Finds the earliest drive around every booking, by safe-interval path planning over straight runs of any length.
+class Planner {
+ public:
+  explicit Planner(const Parameters& p);
+
+  int cells() const { return width_ * height_; }
+  int cell(int x, int y) const { return x + y * width_; }
+  int x(int cell) const { return cell % width_; }
+  int y(int cell) const { return cell / width_; }
+  const Motion& motion() const { return motion_; }
+
+  // The goal has to stay free for `stay` seconds after arrival, which is for good when stay is half of kNever.
+  // Gives up after `effort` search steps, which few drives need.
+  std::optional<Leg> plan(const Place& start, int goal, double stay, int effort = 1 << 30);
+  // Books the leg's cells. The stop at its end stays open until the next leg or a hold closes it.
+  void book(const Place& start, const Leg& leg, int robot);
+  void hold(const Place& at, double until, int robot);
+  void claim(int cell, const Booking& booking) { insert(cell, booking); }
+  void release(int cell, int robot);  // removes the robot's claims on the cell
+  void clear();
+  void forget(double before);
+  // While a journal is set, every new booking is noted in it, so that a mission that turns out impossible can be undone.
+  using Journal = std::vector<std::pair<int, Booking>>;
+  void remember(Journal* journal) { journal_ = journal; }
+  void undo(const Journal& journal);
+
+  bool heldForGood(int cell) const { return !tables_[cell].empty() && tables_[cell].back().leave >= kNever; }
+  // The first moment from `after` on at which the cell is free for `stay` seconds, or kNever.
+  double opensAt(int cell, double after, double stay) const;
+  double emptyDrive(int from, int to, int axis = 0) const;  // s on a grid without other robots
+  const std::vector<Booking>& bookings(int cell) const { return tables_[cell]; }
+
+ private:
+  struct Gap { double from, commit, until, last; };  // enter and commit after the first two, leave and decide to by the others
+  Booking occupancy(const Move& move, int k, double depart) const;
+  Gap gapAt(int cell, size_t index) const;
+  double earliest(const std::vector<int>& path, const Move& move, double depart, double latest, size_t gap) const;
+  void insert(int cell, const Booking& booking);
+
+  int width_, height_;
+  double swap_, reaction_;
+  bool can_always_stop_;
+  Motion motion_;
+  std::vector<std::vector<Booking>> tables_;
+  std::vector<std::vector<double>> best_;  // earliest arrival by cell and 2 * gap + axis - 1
+  std::vector<int> touched_;
+  Journal* journal_ = nullptr;
+};
+
+}  // namespace fleet

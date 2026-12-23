@@ -1,0 +1,23 @@
+{
+ "size": 28,
+ "seed": 1,
+ "target": 1500,
+ "countFrom": 10,
+ "countTo": 30,
+ "pace": 6,
+ "repairMinutes": 20,
+ "restartDelay": 5,
+ "prices": {
+  "robots": 30000,
+  "ports": 60000,
+  "chargers": 10000
+ },
+ "cheapest": {
+  "robots": 37,
+  "ports": 13,
+  "chargers": 4,
+  "cost": 1930000,
+  "rate": 1506
+ },
+ "tried": 54
+}

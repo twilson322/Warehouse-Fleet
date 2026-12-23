@@ -1,0 +1,8 @@
+[
+  {"ports": 6, "throughput": 792, "dug": 2.97727, "drive": 0.146397, "hoist": 0.0896816, "port": 0.0696559, "charge": 0.0848299, "wait": 0.609436, "broken": 0, "lowest_charge": 0.292763},
+  {"ports": 12, "throughput": 1495, "dug": 2.96656, "drive": 0.268255, "hoist": 0.174117, "port": 0.131634, "charge": 0.0993409, "wait": 0.326652, "broken": 0, "lowest_charge": 0.287932},
+  {"ports": 18, "throughput": 1971, "dug": 2.85794, "drive": 0.31532, "hoist": 0.226487, "port": 0.17371, "charge": 0.184955, "wait": 0.0995283, "broken": 0, "lowest_charge": 0.244859},
+  {"ports": 24, "throughput": 2107, "dug": 2.785, "drive": 0.301757, "hoist": 0.236976, "port": 0.185354, "charge": 0.194556, "wait": 0.0813584, "broken": 0, "lowest_charge": 0.277061},
+  {"ports": 30, "throughput": 2201, "dug": 2.86688, "drive": 0.304024, "hoist": 0.253752, "port": 0.193582, "charge": 0.166867, "wait": 0.0817749, "broken": 0, "lowest_charge": 0.262402},
+  {"ports": 36, "throughput": 2218, "dug": 2.73309, "drive": 0.289961, "hoist": 0.248861, "port": 0.195097, "charge": 0.192, "wait": 0.0740808, "broken": 0, "lowest_charge": 0.251049}
+]

@@ -1,0 +1,5 @@
+testCellTiming                                   PASS  (0.0 s) 
+testParameterValidation                          PASS  (0.0 s) 
+testReducedModel                                 PASS  (17.0 s) 
+testSlipLimit                                    PASS  (6.1 s) 
+4 of 4 tests passed
