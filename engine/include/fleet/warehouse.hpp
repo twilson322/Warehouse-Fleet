@@ -1,5 +1,6 @@
 #pragma once
 #include <deque>
+#include <optional>
 #include <random>
 #include <string>
 #include <vector>
@@ -13,10 +14,14 @@ enum class Task { kDig, kPark, kLift, kPort, kReturn, kCharge };
 // Something a robot does while standing on a cell.
 struct Stop {
   Task task = Task::kDig;
-  int cell = -1;         // -1 until the drive there is planned, when any port or one of the options will do
+  int cell =
+      -1;  // -1 until the drive there is planned, when any port or one of the options will do
   double stay = 0;       // s
   bool carries = false;  // holds a bin on the way there
-  struct Option { int cell; double stay; };
+  struct Option {
+    int cell;
+    double stay;
+  };
   std::vector<Option> options = {};
 };
 
@@ -33,28 +38,35 @@ struct Sight {
   double x = 0, y = 0;  // cells
   bool drives = false, carries = false, broken = false, busy = false;
   Task task = Task::kDig;
-  double hoist = 0;  // how far the gripper is lowered, from 0 inside the robot to 1 on top of the stack
+  double hoist =
+      0;  // how far the gripper is lowered, from 0 inside the robot to 1 on top of the stack
 };
 
-struct Delivery { double ordered = 0, picked = 0; int dug = 0; };
+struct Delivery {
+  double ordered = 0, picked = 0;
+  int dug = 0;
+};
 
-struct Shares { double drive = 0, hoist = 0, port = 0, charge = 0, wait = 0, broken = 0; };
+struct Shares {
+  double drive = 0, hoist = 0, port = 0, charge = 0, wait = 0, broken = 0;
+};
 
 struct Breakdown {
-  double time = 0, stopped = 0, resumed = 0;  // s: the fault, the last robot at rest, the first one moving again
+  double time = 0, stopped = 0,
+         resumed = 0;  // s: the fault, the last robot at rest, the first one moving again
   int robot = 0, cell = 0;
 };
 
 class Warehouse {
  public:
-  explicit Warehouse(const Parameters& p);
+  explicit Warehouse(const Parameters& parameters);
 
   // Plans until every robot has something to do up to `time`.
   void runUntil(double time);
   // Stops the whole fleet at `time`. The given robot stays where it stops until it is repaired.
   void breakRobot(double time, int robot);
 
-  const Parameters& parameters() const { return p_; }
+  const Parameters& parameters() const { return parameters_; }
   const Planner& planner() const { return planner_; }
   const std::vector<int>& ports() const { return ports_; }
   const std::vector<int>& chargers() const { return chargers_; }
@@ -63,29 +75,48 @@ class Warehouse {
   const std::vector<int>& homes() const { return homes_; }
   const std::vector<Delivery>& deliveries() const { return deliveries_; }
   const std::vector<Breakdown>& breakdowns() const { return breakdowns_; }
-  double charge(int robot) const { return robots_[robot].charge / p_.battery; }
+  double charge(int robot) const { return robots_[robot].charge / parameters_.battery; }
   double lowestCharge() const { return lowest_charge_; }
   int failedPlans() const { return failed_plans_; }
 
   // Bins handed over per hour between two times, and what the robots spent them on.
   double throughput(double from, double to) const;
   Shares shares(double from, double to) const;
-  Sight look(int robot, double time) const;  // at a time that has been planned and not yet passed by much
+  Sight look(int robot,
+             double time) const;  // at a time that has been planned and not yet passed by much
   int stackSize(int cell) const { return int(stacks_[cell].size()); }
 
  private:
-  struct Leg { std::vector<Run> runs; Place from, end; Stop stop; double start = 0, done = 0; };
+  struct Leg {
+    std::vector<Run> runs;
+    Place from, end;
+    Stop stop;
+    double start = 0, done = 0;
+  };
   struct Robot {
     Place place;
-    double charge = 0;                // J, at the end of everything planned
-    std::deque<Stop> pending;         // stops not planned yet
-    std::vector<Leg> legs;            // planned and not finished
-    double ordered = 0; int dug = 0;  // of the order it is on
+    double charge = 0;         // J, at the end of everything planned
+    std::deque<Stop> pending;  // stops not planned yet
+    std::vector<Leg> legs;     // planned and not finished
+    double ordered = 0;
+    int dug = 0;  // of the order it is on
   };
-  struct Activity { double from, to; Task task; bool drive; };
+  struct Activity {
+    double from, to;
+    Task task;
+    bool drive;
+  };
 
   void step(double now, int robot);
   bool startOrder(double now, int robot);
+  int binsAbove(int bin) const;
+  std::vector<size_t> rankOrders(double now, const Place& robot) const;
+  std::optional<std::deque<Stop>> missionFor(int bin, double now, std::vector<int>& parked) const;
+  std::vector<Stop::Option> returnOptions(int stack, int level, double now,
+                                          const std::vector<int>& parked) const;
+  void moveTopBin(int from, int to);
+  double interrupt(int robot, double time);
+  Place brake(int robot, const Leg& leg, double time);
   bool startCharge(int robot);
   void reserveStacks(const Robot& robot);
   bool planPending(int robot, double slack, int effort);
@@ -98,7 +129,7 @@ class Warehouse {
   int drawBin();
   void refillOrders(double now);
 
-  Parameters p_;
+  Parameters parameters_;
   Planner planner_;
   std::mt19937 random_;
   std::vector<int> ports_, chargers_, homes_;
@@ -108,7 +139,10 @@ class Warehouse {
   std::vector<double> stack_busy_;        // until when a mission is still using a stack
   std::vector<double> popularity_;        // cumulative weights
   std::vector<int> ranked_;               // bins by popularity
-  struct Order { int bin; double placed, not_before; };
+  struct Order {
+    int bin;
+    double placed, not_before;
+  };
   std::deque<Order> orders_;
   double next_order_ = 0, next_failure_ = kNever, lowest_charge_ = 1, purged_ = 0;
   int failed_plans_ = 0;

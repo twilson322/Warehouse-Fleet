@@ -8,8 +8,8 @@ addpath(testFolder);
 files = dir(fullfile(testFolder, 'test*.m'));
 results = struct('name', {}, 'passed', {}, 'seconds', {}, 'message', {});
 lines = {};
-for k = 1:numel(files)
-    [~, name] = fileparts(files(k).name);
+for fileIndex = 1:numel(files)
+    [~, name] = fileparts(files(fileIndex).name);
     started = tic;
     try
         feval(name);
@@ -19,8 +19,10 @@ for k = 1:numel(files)
         passed = false;
         message = caught.message;
     end
-    results(end + 1) = struct('name', name, 'passed', passed, 'seconds', toc(started), 'message', message); %#ok<AGROW>
-    lines{end + 1} = sprintf('%-48s %s  (%.1f s) %s', name, ternary(passed, 'PASS', 'FAIL'), results(end).seconds, message); %#ok<AGROW>
+    results(end + 1) = struct('name', name, 'passed', passed, 'seconds', toc(started), ... %#ok<AGROW>
+        'message', message);
+    lines{end + 1} = sprintf('%-48s %s  (%.1f s) %s', name, ternary(passed, 'PASS', 'FAIL'), ... %#ok<AGROW>
+        results(end).seconds, message);
     fprintf('%s\n', lines{end});
 end
 lines{end + 1} = sprintf('%d of %d tests passed', sum([results.passed]), numel(results));

@@ -7,7 +7,8 @@ namespace fleet {
 
 constexpr double kNever = 1e18;
 
-// A straight move of a number of cells, in seconds after the robot sets off. Cell 0 is where it starts.
+// A straight move of a number of cells, in seconds after the robot sets off. Cell 0 is where it
+// starts.
 struct Move {
   int cells = 0;
   double duration = 0;
@@ -20,12 +21,13 @@ struct Move {
 // The reduced robot: constant acceleration, constant speed, constant braking.
 class Motion {
  public:
-  explicit Motion(const Parameters& p);
+  explicit Motion(const Parameters& parameters);
   const Move& move(int cells) const { return moves_[cells]; }
   int longest() const { return int(moves_.size()) - 1; }
   double duration(int cells) const { return cells ? moves_[cells].duration : 0; }
 
-  // Meters covered `time` seconds into a move of `cells` that brakes for cell `stop` instead of the last one.
+  // Meters covered `time` seconds into a move of `cells` that brakes for cell `stop` instead of the
+  // last one.
   double position(int cells, int stop, double time) const;
   // When that move comes to rest.
   double rest(int cells, int stop) const;

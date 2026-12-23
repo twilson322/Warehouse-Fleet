@@ -15,7 +15,7 @@ Project page, with the engine running live: https://whoistristanwilson.com/wareh
 - 0 robots touching in 47,398 missions, checked by a replay that shares no code with the engine.
 - 2,838 bins per hour at most, with 100 robots and 24 ports on a 40 by 40 grid.
 - Stopping the fleet at 300 random moments causes 34 collisions when cells are booked for planned times only, and none with room to stop, which costs 0.8% of throughput.
-- A breakdown every 15 minutes costs 4.4% of throughput.
+- A breakdown every 15 minutes costs 4.1% of throughput.
 - The reduced robot stays within 2.9% of the detailed one.
 
 ## Running It

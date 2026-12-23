@@ -1,5 +1,6 @@
 // Tests of the fleet engine. Each result is compared with something computed another way.
-// Prints a summary and saves it to results/tests_engine.txt, where tools/export_web_data.py reads it.
+// Prints a summary and saves it to results/tests_engine.txt, where tools/export_web_data.py reads
+// it.
 #include <chrono>
 #include <cstdio>
 #include <fstream>
@@ -16,7 +17,9 @@ using namespace fleet;
 
 namespace {
 void expect(bool condition, const std::string& message) {
-  if (!condition) throw std::runtime_error(message);
+  if (!condition) {
+    throw std::runtime_error(message);
+  }
 }
 
 Place at(int cell) {
@@ -26,83 +29,98 @@ Place at(int cell) {
 }
 
 Parameters smallWarehouse() {
-  Parameters p;
-  p.width = p.height = 20;
-  p.robots = 18;
-  p.ports = 8;
-  p.chargers = 6;
-  return p;
+  Parameters parameters;
+  parameters.width = parameters.height = 20;
+  parameters.robots = 18;
+  parameters.ports = 8;
+  parameters.chargers = 6;
+  return parameters;
 }
 
-replay::Shift logOf(const Warehouse& w) {
-  replay::Shift shift{w.parameters().width, w.parameters().height, w.homes(), std::vector<std::vector<replay::Run>>(w.homes().size())};
-  for (const auto& runs : {w.runs(), w.bookedRuns()})
-    for (const DrivenRun& r : runs) shift.runs[size_t(r.robot)].push_back({r.from, r.to, r.depart, r.stopped_after});
+replay::Shift logOf(const Warehouse& warehouse) {
+  replay::Shift shift{warehouse.parameters().width, warehouse.parameters().height,
+                      warehouse.homes(),
+                      std::vector<std::vector<replay::Run>>(warehouse.homes().size())};
+  for (const auto& runs : {warehouse.runs(), warehouse.bookedRuns()}) {
+    for (const DrivenRun& r : runs) {
+      shift.runs[size_t(r.robot)].push_back({r.from, r.to, r.depart, r.stopped_after});
+    }
+  }
   return shift;
 }
 
 void moveTimesMatchTheRobotModel() {
   const Motion motion{Parameters{}};
-  for (int cells = 1; cells <= motion.longest(); ++cells)
-    expect(std::abs(motion.duration(cells) - kMoveSeconds[cells - 1]) < 1e-6, std::to_string(cells) + " cells take another time than in the robot model");
+  for (int cells = 1; cells <= motion.longest(); ++cells) {
+    expect(std::abs(motion.duration(cells) - kMoveSeconds[cells - 1]) < 1e-6,
+           std::to_string(cells) + " cells take another time than in the robot model");
+  }
 }
 
 void aloneTheRobotDrivesTheShortestTime() {
-  const Parameters p = smallWarehouse();
-  Planner planner(p);
+  const Parameters parameters = smallWarehouse();
+  Planner planner(parameters);
   for (const auto& [from, to] : {std::pair{0, 399}, std::pair{45, 58}, std::pair{210, 10}}) {
     const auto leg = planner.plan(at(from), to, kNever / 2);
-    const int across = std::abs(from % 20 - to % 20), along = std::abs(from / 20 - to / 20);
-    const double shortest = planner.motion().duration(across) + planner.motion().duration(along) + (across && along ? p.wheel_swap : 0);
+    const int across = std::abs(from % 20 - to % 20);
+    const int along = std::abs(from / 20 - to / 20);
+    const double shortest = planner.motion().duration(across) + planner.motion().duration(along) +
+                            (across && along ? parameters.wheel_swap : 0);
     expect(leg && std::abs(leg->end.time - shortest) < 1e-9, "the drive is not the shortest");
   }
 }
 
 void aClosedRowIsCrossedOnlyAfterItOpens() {
-  const Parameters p = smallWarehouse();
-  Planner planner(p);
-  for (int x = 0; x < p.width; ++x) planner.claim(planner.cell(x, 9), {0, 30, -kNever, 30, 99});
+  const Parameters parameters = smallWarehouse();
+  Planner planner(parameters);
+  for (int x = 0; x < parameters.width; ++x) {
+    planner.claim(planner.cell(x, 9), {0, 30, -kNever, 30, 99});
+  }
   const Place start = at(planner.cell(5, 2));
   const auto leg = planner.plan(start, planner.cell(5, 16), kNever / 2);
   expect(bool(leg), "no route found");
   Planner::Journal journal;
   planner.remember(&journal);
   planner.book(start, *leg, 1);
-  for (const auto& [cell, booking] : journal)
-    expect(planner.y(cell) != 9 || booking.enter >= 30 - 1e-9, "the robot covers the closed row too early");
+  for (const auto& [cell, booking] : journal) {
+    expect(planner.y(cell) != 9 || booking.enter >= 30 - 1e-9,
+           "the robot covers the closed row too early");
+  }
   expect(leg->end.time < 40, "the robot waits longer than it has to");
 }
 
 void aStopAtAnyMomentIsSafe() {
-  Warehouse w(smallWarehouse());
+  Warehouse warehouse(smallWarehouse());
   for (double t = 200; t < 500; t += 7.3) {
-    w.runUntil(t);
-    Warehouse stopped = w;
+    warehouse.runUntil(t);
+    Warehouse stopped = warehouse;
     stopped.breakRobot(t, int(t) % 18);
-    const auto closest = replay::closestApproach(logOf(stopped), t, stopped.breakdowns().back().stopped + 0.1);
+    const auto closest =
+        replay::closestApproach(logOf(stopped), t, stopped.breakdowns().back().stopped + 0.1);
     expect(closest.touching == 0, "robots touch after a stop at " + std::to_string(t) + " s");
   }
 }
 
 void aShiftWithBreakdownsHasNoCollisions() {
-  Parameters p = smallWarehouse();
-  p.failure_interval = 300;
-  Warehouse w(p);
-  w.runUntil(3600);
-  expect(w.breakdowns().size() > 4, "too few breakdowns to test anything");
-  expect(replay::closestApproach(logOf(w), 0, 3600).touching == 0, "robots touch");
+  Parameters parameters = smallWarehouse();
+  parameters.failure_interval = 300;
+  Warehouse warehouse(parameters);
+  warehouse.runUntil(3600);
+  expect(warehouse.breakdowns().size() > 4, "too few breakdowns to test anything");
+  expect(replay::closestApproach(logOf(warehouse), 0, 3600).touching == 0, "robots touch");
 }
 
 void oneBreakdownHoldsTheFleetForSeconds() {
   for (unsigned seed = 1; seed <= 6; ++seed) {
-    Parameters p = smallWarehouse();
-    p.seed = seed;
-    Warehouse w(p);
-    w.runUntil(900);
-    w.breakRobot(900, 3);
-    w.runUntil(3600);
-    expect(w.breakdowns()[0].resumed - 900 < 15, "the fleet stands still for too long");
-    expect(w.throughput(1200, 3600) > 0.6 * w.throughput(300, 900), "the warehouse does not recover");
+    Parameters parameters = smallWarehouse();
+    parameters.seed = seed;
+    Warehouse warehouse(parameters);
+    warehouse.runUntil(900);
+    warehouse.breakRobot(900, 3);
+    warehouse.runUntil(3600);
+    expect(warehouse.breakdowns()[0].resumed - 900 < 15, "the fleet stands still for too long");
+    expect(warehouse.throughput(1200, 3600) > 0.6 * warehouse.throughput(300, 900),
+           "the warehouse does not recover");
   }
 }
 
@@ -110,65 +128,90 @@ void theCheckerFindsAPlantedCollision() {
   replay::Shift shift{20, 20, {100, 5}, {{{100, 110, 2, 10}}, {{5, 205, 2, 10}}}};
   expect(replay::closestApproach(shift, 0, 20).touching > 0, "the planted collision was missed");
   shift.runs[1][0].depart = 12;
-  expect(replay::closestApproach(shift, 0, 30).touching == 0, "a collision was reported that is not there");
+  expect(replay::closestApproach(shift, 0, 30).touching == 0,
+         "a collision was reported that is not there");
 }
 
 void theSameSeedGivesTheSameShift() {
-  Warehouse a(smallWarehouse()), b(smallWarehouse());
-  a.runUntil(900);
-  for (double t = 10; t <= 900; t += 10) b.runUntil(t);
+  Warehouse at_once(smallWarehouse());
+  Warehouse in_steps(smallWarehouse());
+  at_once.runUntil(900);
+  for (double t = 10; t <= 900; t += 10) {
+    in_steps.runUntil(t);
+  }
   const auto inOrder = [](std::vector<DrivenRun> runs) {
-    std::sort(runs.begin(), runs.end(), [](const DrivenRun& p, const DrivenRun& q) { return std::pair(p.robot, p.depart) < std::pair(q.robot, q.depart); });
+    std::sort(runs.begin(), runs.end(), [](const DrivenRun& first, const DrivenRun& second) {
+      return std::pair(first.robot, first.depart) < std::pair(second.robot, second.depart);
+    });
     return runs;
   };
-  const auto one = inOrder(a.runs()), two = inOrder(b.runs());
+  const auto one = inOrder(at_once.runs());
+  const auto two = inOrder(in_steps.runs());
   expect(one.size() > 100 && one.size() == two.size(), "the shifts differ in length");
-  for (size_t i = 0; i < one.size(); ++i)
-    expect(one[i].from == two[i].from && one[i].to == two[i].to && one[i].depart == two[i].depart, "run " + std::to_string(i) + " differs");
+  for (size_t i = 0; i < one.size(); ++i) {
+    expect(one[i].from == two[i].from && one[i].to == two[i].to && one[i].depart == two[i].depart,
+           "run " + std::to_string(i) + " differs");
+  }
 }
 
 void noBinIsLost() {
-  Parameters p = smallWarehouse();
-  Warehouse w(p);
+  Parameters parameters = smallWarehouse();
+  Warehouse warehouse(parameters);
   const auto inStacks = [&] {
     int bins = 0;
-    for (int cell = 0; cell < p.width * p.height; ++cell) bins += w.stackSize(cell);
+    for (int cell = 0; cell < parameters.width * parameters.height; ++cell) {
+      bins += warehouse.stackSize(cell);
+    }
     return bins;
   };
   const int before = inStacks();
-  w.runUntil(3600);
-  expect(before - inStacks() >= 0 && before - inStacks() <= p.robots, "bins are missing or were made up");
+  warehouse.runUntil(3600);
+  expect(before - inStacks() >= 0 && before - inStacks() <= parameters.robots,
+         "bins are missing or were made up");
 }
 
 void searchNeverLosesToPlanningInTurn() {
-  Parameters p = smallWarehouse();
+  Parameters parameters = smallWarehouse();
   std::mt19937 random(4);
   std::vector<int> cells(400);
   std::iota(cells.begin(), cells.end(), 0);
   for (int k = 0; k < 20; ++k) {
     std::shuffle(cells.begin(), cells.end(), random);
-    const OneShot problem{{cells.begin(), cells.begin() + 6}, {cells.begin() + 6, cells.begin() + 12}};
-    const auto turn = planInTurn(p, problem), search = planByConflict(p, problem, 2000);
-    if (!turn.solved || !search.solved) continue;
-    expect(search.total <= turn.total + 1e-6 && search.total >= lowerBound(p, problem) - 1e-6, "the totals are out of order");
+    const OneShot problem{{cells.begin(), cells.begin() + 6},
+                          {cells.begin() + 6, cells.begin() + 12}};
+    const auto turn = planInTurn(parameters, problem);
+    const auto search = planByConflict(parameters, problem, 2000);
+    if (!turn.solved || !search.solved) {
+      continue;
+    }
+    expect(
+        search.total <= turn.total + 1e-6 && search.total >= lowerBound(parameters, problem) - 1e-6,
+        "the totals are out of order");
   }
 }
 
 void batteriesLastTheDay() {
-  Warehouse w(smallWarehouse());
-  w.runUntil(8 * 3600);
-  expect(w.lowestCharge() > 0.05, "a battery fell to " + std::to_string(w.lowestCharge()));
-  expect(w.shares(4 * 3600, 8 * 3600).charge > 0.01, "nobody charged");
+  Warehouse warehouse(smallWarehouse());
+  warehouse.runUntil(8 * 3600);
+  expect(warehouse.lowestCharge() > 0.05,
+         "a battery fell to " + std::to_string(warehouse.lowestCharge()));
+  expect(warehouse.shares(4 * 3600, 8 * 3600).charge > 0.01, "nobody charged");
 }
 }  // namespace
 
 int main() {
   const std::pair<const char*, void (*)()> tests[] = {
-      {"moveTimesMatchTheRobotModel", moveTimesMatchTheRobotModel}, {"aloneTheRobotDrivesTheShortestTime", aloneTheRobotDrivesTheShortestTime},
-      {"aClosedRowIsCrossedOnlyAfterItOpens", aClosedRowIsCrossedOnlyAfterItOpens}, {"aStopAtAnyMomentIsSafe", aStopAtAnyMomentIsSafe},
-      {"aShiftWithBreakdownsHasNoCollisions", aShiftWithBreakdownsHasNoCollisions}, {"oneBreakdownHoldsTheFleetForSeconds", oneBreakdownHoldsTheFleetForSeconds}, {"theCheckerFindsAPlantedCollision", theCheckerFindsAPlantedCollision},
-      {"theSameSeedGivesTheSameShift", theSameSeedGivesTheSameShift}, {"noBinIsLost", noBinIsLost},
-      {"searchNeverLosesToPlanningInTurn", searchNeverLosesToPlanningInTurn}, {"batteriesLastTheDay", batteriesLastTheDay}};
+      {"moveTimesMatchTheRobotModel", moveTimesMatchTheRobotModel},
+      {"aloneTheRobotDrivesTheShortestTime", aloneTheRobotDrivesTheShortestTime},
+      {"aClosedRowIsCrossedOnlyAfterItOpens", aClosedRowIsCrossedOnlyAfterItOpens},
+      {"aStopAtAnyMomentIsSafe", aStopAtAnyMomentIsSafe},
+      {"aShiftWithBreakdownsHasNoCollisions", aShiftWithBreakdownsHasNoCollisions},
+      {"oneBreakdownHoldsTheFleetForSeconds", oneBreakdownHoldsTheFleetForSeconds},
+      {"theCheckerFindsAPlantedCollision", theCheckerFindsAPlantedCollision},
+      {"theSameSeedGivesTheSameShift", theSameSeedGivesTheSameShift},
+      {"noBinIsLost", noBinIsLost},
+      {"searchNeverLosesToPlanningInTurn", searchNeverLosesToPlanningInTurn},
+      {"batteriesLastTheDay", batteriesLastTheDay}};
   std::ofstream summary("results/tests_engine.txt");
   int passed = 0;
   for (const auto& [name, test] : tests) {
@@ -181,8 +224,10 @@ int main() {
     }
     passed += message.empty();
     char line[400];
-    std::snprintf(line, sizeof line, "%-48s %s  (%.1f s) %s", name, message.empty() ? "PASS" : "FAIL",
-                  std::chrono::duration<double>(std::chrono::steady_clock::now() - began).count(), message.c_str());
+    std::snprintf(line, sizeof line, "%-48s %s  (%.1f s) %s", name,
+                  message.empty() ? "PASS" : "FAIL",
+                  std::chrono::duration<double>(std::chrono::steady_clock::now() - began).count(),
+                  message.c_str());
     std::printf("%s\n", line);
     summary << line << '\n';
   }

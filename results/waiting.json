@@ -4,7 +4,7 @@
   {"orders": 600, "median": 60.0556, "slow": 140.999, "throughput": 591.714, "dug": 2.85659, "drive": 0.144119, "hoist": 0.135794, "port": 0.104185, "charge": 0.1179, "wait": 0.498003, "broken": 0, "lowest_charge": 0.287396},
   {"orders": 700, "median": 61.9966, "slow": 144.549, "throughput": 698, "dug": 2.86738, "drive": 0.175049, "hoist": 0.160133, "port": 0.122776, "charge": 0.127177, "wait": 0.414865, "broken": 0, "lowest_charge": 0.287078},
   {"orders": 800, "median": 64.1215, "slow": 150.493, "throughput": 798.571, "dug": 2.92129, "drive": 0.206408, "hoist": 0.185945, "port": 0.140604, "charge": 0.150931, "wait": 0.316112, "broken": 0, "lowest_charge": 0.285841},
-  {"orders": 900, "median": 67.1153, "slow": 164.248, "throughput": 908, "dug": 2.84833, "drive": 0.237434, "hoist": 0.208393, "port": 0.159595, "charge": 0.169912, "wait": 0.224666, "broken": 0, "lowest_charge": 0.227494},
-  {"orders": 1000, "median": 90.7023, "slow": 240.147, "throughput": 996.857, "dug": 2.89653, "drive": 0.26465, "hoist": 0.230909, "port": 0.17536, "charge": 0.180421, "wait": 0.14866, "broken": 0, "lowest_charge": 0.158256},
-  {"orders": 1100, "median": 327.96, "slow": 711.163, "throughput": 1067.71, "dug": 2.86246, "drive": 0.283913, "hoist": 0.24612, "port": 0.187863, "charge": 0.183808, "wait": 0.098296, "broken": 0, "lowest_charge": 0.201711}
+  {"orders": 900, "median": 67.2195, "slow": 157.033, "throughput": 909.143, "dug": 2.85607, "drive": 0.235828, "hoist": 0.20885, "port": 0.159868, "charge": 0.169966, "wait": 0.225488, "broken": 0, "lowest_charge": 0.228218},
+  {"orders": 1000, "median": 91.1993, "slow": 227.159, "throughput": 996.571, "dug": 2.88389, "drive": 0.265394, "hoist": 0.230427, "port": 0.175344, "charge": 0.181315, "wait": 0.14752, "broken": 0, "lowest_charge": 0.153079},
+  {"orders": 1100, "median": 324.397, "slow": 719.932, "throughput": 1064.86, "dug": 2.85699, "drive": 0.284242, "hoist": 0.245628, "port": 0.187336, "charge": 0.183742, "wait": 0.0990526, "broken": 0, "lowest_charge": 0.219025}
 ]

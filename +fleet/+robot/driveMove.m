@@ -1,21 +1,23 @@
-function out = driveMove(distance_m, payload_kg, charge, acceleration_mps2, p, record)
-%DRIVEMOVE Detailed simulation of one straight move: battery sag, motor current and voltage limits, wheel slip
-%   and weight transfer, under a controller that tracks the planned motion. Traction follows a curve that
-%   peaks at peakSlip and falls beyond it. Ends when the robot stays inside settleBand_m of its target.
+function out = driveMove(distance_m, payload_kg, charge, acceleration_mps2, parameters, record)
+%DRIVEMOVE Detailed simulation of one straight move: battery sag, motor current and voltage limits,
+%   wheel slip and weight transfer, under a controller that tracks the planned motion. Traction
+%   follows a curve that peaks at peakSlip and falls beyond it. Ends when the robot stays inside
+%   settleBand_m of its target.
 if nargin < 6
     record = false;
 end
-r = p.robot;
-g = 9.81;
-mass = r.mass_kg + payload_kg;
-h = p.sim.step_s;
-v = p.drive.speed_mps;
-a = acceleration_mps2;
-ramp = min(v / a, sqrt(distance_m / a));
-cruise = max(0, (distance_m - a * ramp^2) / v);
+robot = parameters.robot;
+gravity = 9.81;
+mass = robot.mass_kg + payload_kg;
+step = parameters.sim.step_s;
+speedParameters = parameters.drive.speed_mps;
+acceleration = acceleration_mps2;
+ramp = min(speedParameters / acceleration, sqrt(distance_m / acceleration));
+cruise = max(0, (distance_m - acceleration * ramp^2) / speedParameters);
 plannedTime = 2 * ramp + cruise;
-steps = ceil((plannedTime + 2) / h);
-source = p.battery.emptyVoltage_V + charge * (p.battery.fullVoltage_V - p.battery.emptyVoltage_V);
+steps = ceil((plannedTime + 2) / step);
+source = parameters.battery.emptyVoltage_V + charge * ...
+    (parameters.battery.fullVoltage_V - parameters.battery.emptyVoltage_V);
 position = 0;
 speed = 0;
 wheel = [0, 0];
@@ -32,48 +34,57 @@ if record
     out.wheelSpeed_mps = zeros(steps, 2);
 end
 for k = 1:steps
-    t = (k - 1) * h;
-    if t < ramp
-        want = [a * t^2 / 2, a * t, a];
-    elseif t < ramp + cruise
-        want = [a * ramp^2 / 2 + v * (t - ramp), a * ramp, 0];
-    elseif t < plannedTime
-        left = plannedTime - t;
-        want = [distance_m - a * left^2 / 2, a * left, -a];
+    time = (k - 1) * step;
+    if time < ramp
+        want = [acceleration * time^2 / 2, acceleration * time, acceleration];
+    elseif time < ramp + cruise
+        want = [acceleration * ramp^2 / 2 + speedParameters * (time - ramp), ...
+            acceleration * ramp, 0];
+    elseif time < plannedTime
+        left = plannedTime - time;
+        want = [distance_m - acceleration * left^2 / 2, acceleration * left, -acceleration];
     else
         want = [distance_m, 0, 0];
     end
-    demand = want(3) + p.drive.speedGain_1ps * (want(2) + p.drive.positionGain_1ps * (want(1) - position) - speed);
-    torque = (mass * demand + r.rollingResistance * mass * g * tanh(speed / 0.02)) * r.wheelRadius_m / 2 / p.motor.gearRatio;
-    wanted = min(max(torque / p.motor.torquePerAmp_Nm, -p.motor.currentLimit_A), p.motor.currentLimit_A);
-    supply = source - p.battery.resistance_ohm * sum(abs(current));
-    motorSpeed = wheel / r.wheelRadius_m * p.motor.gearRatio;
-    high = (supply - p.motor.torquePerAmp_Nm * motorSpeed) / p.motor.resistance_ohm;
-    low = (-supply - p.motor.torquePerAmp_Nm * motorSpeed) / p.motor.resistance_ohm;
+    demand = want(3) + parameters.drive.speedGain_1ps * ...
+        (want(2) + parameters.drive.positionGain_1ps * (want(1) - position) - speed);
+    torque = (mass * demand + robot.rollingResistance * mass * gravity * tanh(speed / 0.02)) * ...
+        robot.wheelRadius_m / 2 / parameters.motor.gearRatio;
+    wanted = min(max(torque / parameters.motor.torquePerAmp_Nm, ...
+        -parameters.motor.currentLimit_A), parameters.motor.currentLimit_A);
+    supply = source - parameters.battery.resistance_ohm * sum(abs(current));
+    motorSpeed = wheel / robot.wheelRadius_m * parameters.motor.gearRatio;
+    high = (supply - parameters.motor.torquePerAmp_Nm * motorSpeed) / ...
+        parameters.motor.resistance_ohm;
+    low = (-supply - parameters.motor.torquePerAmp_Nm * motorSpeed) / ...
+        parameters.motor.resistance_ohm;
     allowed = min(max(wanted, low), high);
     out.voltageLimited = out.voltageLimited || any(allowed ~= wanted);
-    current = current + h / p.motor.currentLag_s * (allowed - current);
-    shift = force * r.centerHeight_m / r.wheelbase_m;
-    normal = max(0, mass * g / 2 + [-shift, shift]);
-    slip = (wheel - speed) ./ max(max(abs(wheel), abs(speed)), r.slipReferenceSpeed_mps);
-    x = slip / r.peakSlip;
-    traction = r.peakFriction * normal .* (2 * x ./ (1 + x.^2));
-    axleTorque = current * p.motor.torquePerAmp_Nm * p.motor.gearRatio;
-    wheel = wheel + h * (axleTorque - traction * r.wheelRadius_m) / r.wheelInertia_kgm2 * r.wheelRadius_m;
-    resistance = r.rollingResistance * mass * g * tanh(speed / 0.02);
+    current = current + step / parameters.motor.currentLag_s * (allowed - current);
+    shift = force * robot.centerHeight_m / robot.wheelbase_m;
+    normal = max(0, mass * gravity / 2 + [-shift, shift]);
+    slip = (wheel - speed) ./ max(max(abs(wheel), abs(speed)), robot.slipReferenceSpeed_mps);
+    relativeSlip = slip / robot.peakSlip;
+    traction = robot.peakFriction * normal .* (2 * relativeSlip ./ (1 + relativeSlip.^2));
+    axleTorque = current * parameters.motor.torquePerAmp_Nm * parameters.motor.gearRatio;
+    wheel = wheel + step * (axleTorque - traction * robot.wheelRadius_m) / ...
+        robot.wheelInertia_kgm2 * robot.wheelRadius_m;
+    resistance = robot.rollingResistance * mass * gravity * tanh(speed / 0.02);
     force = sum(traction);
-    speed = speed + h * (force - resistance) / mass;
-    position = position + h * speed;
-    energy = energy + h * (source * sum(max(0, current .* sign(motorSpeed + eps))) + p.battery.standby_W);
+    speed = speed + step * (force - resistance) / mass;
+    position = position + step * speed;
+    energy = energy + ...
+        step * (source * sum(max(0, current .* sign(motorSpeed + eps))) + ...
+        parameters.battery.standby_W);
     out.peakSlip = max(out.peakSlip, max(abs(slip)));
-    if abs(position - distance_m) > p.drive.settleBand_m
+    if abs(position - distance_m) > parameters.drive.settleBand_m
         arrived = nan;
     elseif isnan(arrived)
-        arrived = t + h;
+        arrived = time + step;
         out.energy_J = energy;
     end
     if record
-        out.time_s(k) = t;
+        out.time_s(k) = time;
         out.speed_mps(k) = speed;
         out.wheelSpeed_mps(k, :) = wheel;
     end
