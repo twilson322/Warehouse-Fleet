@@ -10,5 +10,6 @@ results = fullfile(root, 'results');
 if ~exist(results, 'dir')
     mkdir(results);
 end
-save('-v7', fullfile(results, 'robot.mat'), 'result', 'p');
+saved = struct('result', {result}, 'p', parameters);
+save('-v7', fullfile(results, 'robot.mat'), '-struct', 'saved');
 end
