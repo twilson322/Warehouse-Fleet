@@ -1,190 +1,190 @@
 {
- "summary": "Up to {largestFleet} simulated warehouse robots that fetch bins without ever touching, even when one breaks down.",
- "coverAlt": "Orange robots driving on rails over a block of stacked green, pink and kraft bins, on dark green",
- "dek": "Some warehouses stack their goods in bins, and robots drive on rails across the top to fetch them. I simulated one with up to {largestFleet} robots. A planner written in C++ decides where every robot drives and when, so that none of them ever collide, even when one breaks down.",
- "figures": [
-  {
-   "value": "{collisions}",
-   "label": "collisions in {missions} trips. A separate program checked every one of them"
-  },
-  {
-   "value": "{peakThroughput}",
-   "label": "bins delivered per hour at best, with {peakRobots} robots"
-  },
-  {
-   "value": "{tightHits} of {stops}",
-   "label": "emergency stops that end in a crash if robots drive as close as possible. With room to brake, none do"
-  },
-  {
-   "value": "{breakdownCost}%",
-   "label": "fewer deliveries when a robot breaks down every {breakdownMinutes} minutes"
-  }
- ],
- "story": [
-  {
-   "heading": "How the Warehouse Works",
-   "text": "Bins are stacked up to {stackHeight} high under a grid of rails. A robot parks above a stack, lifts a bin inside itself and brings it to a person at the edge. If the bin is buried, the robot first moves the ones on top."
-  },
-  {
-   "heading": "One Robot",
-   "text": "I simulated one robot in detail, with its motors, battery and wheels. It is tall and narrow, so it tips back a little when it speeds up. That takes weight off the front wheels, and they start to slip. This sets how hard the robots may accelerate."
-  },
-  {
-   "heading": "Planning the Traffic",
-   "text": "Each square of the grid has a calendar. Before a robot leaves, it books every square on its route for the moments it will be there. Other robots plan around those bookings, so two robots are never on one square."
-  },
-  {
-   "heading": "Room to Brake",
-   "text": "A plan only works while everyone keeps moving. So each robot also books the space it would need to stop. If something goes wrong, the whole fleet can brake at any moment without a crash."
-  },
-  {
-   "heading": "Breakdowns",
-   "text": "When a robot breaks down, all others stop, cancel their plans and make new ones around it. It is fixed after {repairMinutes} minutes."
-  }
- ],
- "section": [
-  "One robot over its stack, taken apart. It has two sets of wheels, one for each direction."
- ],
- "sectionLabels": [
-  [
-   "shell",
-   "Shell, {robotKg} kg robot in all"
+  "summary": "A simulated warehouse where up to {largestFleet} robots pick up and deliver bins without a single collision, even when one of them breaks down.",
+  "coverAlt": "Orange robots driving on rails over a block of stacked green, pink and kraft bins, on dark green",
+  "dek": "Some warehouses stack their goods in bins, and robots drive on rails across the top to fetch them. I simulated one with up to {largestFleet} robots. A planner written in C++ decides where every robot drives and when, so that none of them ever collide, even when one breaks down.",
+  "figures": [
+    {
+      "value": "{collisions}",
+      "label": "collisions in {missions} trips. A separate program checked every one of them"
+    },
+    {
+      "value": "{peakThroughput}",
+      "label": "bins delivered per hour at best, with {peakRobots} robots"
+    },
+    {
+      "value": "{tightHits} of {stops}",
+      "label": "emergency stops that end in a crash if robots drive as close as possible. With room to brake, none do"
+    },
+    {
+      "value": "{breakdownCost}%",
+      "label": "fewer deliveries when a robot breaks down every {breakdownMinutes} minutes"
+    }
   ],
-  [
-   "battery",
-   "Battery"
+  "story": [
+    {
+      "heading": "How the Warehouse Works",
+      "text": "Bins are stacked up to {stackHeight} high under a grid of rails. A robot parks above a stack, lifts a bin inside itself and brings it to a person at the edge. If the bin is buried, the robot first moves the ones on top."
+    },
+    {
+      "heading": "One Robot",
+      "text": "I simulated one robot in detail, with its motors, battery and wheels. It is tall and narrow, so it tips back a little when it speeds up. That takes weight off the front wheels, and they start to slip. This sets how hard the robots may accelerate."
+    },
+    {
+      "heading": "Planning the Traffic",
+      "text": "Every robot reserves the squares on its route for the exact times it will be there. Other robots plan around those reservations, so two robots are never on one square at the same time."
+    },
+    {
+      "heading": "Room to Brake",
+      "text": "A plan only works while every robot keeps moving. So each robot also reserves the space it would need to stop. If something goes wrong, the whole fleet can brake at any moment without a crash."
+    },
+    {
+      "heading": "Breakdowns",
+      "text": "When a robot breaks down, all others stop, cancel their plans and make new ones around it. It is fixed after {repairMinutes} minutes."
+    }
   ],
-  [
-   "wheels",
-   "Wheels for one direction"
+  "section": [
+    "One robot over its stack, taken apart. It has two sets of wheels, one for each direction."
   ],
-  [
-   "lift",
-   "Second set, lowered to change direction"
+  "sectionLabels": [
+    [
+      "shell",
+      "Shell, {robotKg} kg robot in all"
+    ],
+    [
+      "battery",
+      "Battery"
+    ],
+    [
+      "wheels",
+      "Wheels for one direction"
+    ],
+    [
+      "lift",
+      "Second set, lowered to change direction"
+    ],
+    [
+      "bin",
+      "Bin, up to {binKg} kg"
+    ],
+    [
+      "rails",
+      "Rail grid, {pitchCm} cm cells"
+    ],
+    [
+      "stack",
+      "Stacked bins"
+    ]
   ],
-  [
-   "bin",
-   "Bin, up to {binKg} kg"
+  "results": [
+    {
+      "heading": "Safety Costs Almost Nothing",
+      "chart": "@stops",
+      "text": [
+        "I stopped a running fleet at {stops} random moments. Without room to brake, {tightHits} stops ended in a crash. With it, none did.",
+        "The safe fleet still delivers {roomyThroughput} bins an hour. The risky one delivers {tightThroughput}."
+      ]
+    },
+    {
+      "heading": "Each Extra Robot Delivers Less",
+      "chart": "@throughput",
+      "text": [
+        "{smallFleet} robots deliver {smallEach} bins an hour each. With {kneeRobots} it is {kneeEach} each. With more than 80, robots spend more time waiting for each other."
+      ]
+    },
+    {
+      "heading": "A Crowded Grid Means Waiting",
+      "chart": "@time",
+      "text": [
+        "With {sixtyRobots} robots, each one spends at most {sixtyWait}% of its time waiting. With {largestFleet} it is {largeFleetWait}%."
+      ]
+    },
+    {
+      "heading": "A Breakdown Costs {standstill} Seconds",
+      "chart": "@breakdowns",
+      "text": [
+        "That is how long the fleet stands still on average before the first robot moves again. With a breakdown every {breakdownMinutes} minutes, the warehouse delivers {breakdownCost}% less."
+      ]
+    },
+    {
+      "heading": "Popular Bins Move to the Top",
+      "chart": "@digging",
+      "text": [
+        "A returned bin goes on top of a stack. So bins that are ordered often stay near the top and rare ones sink. Over {digHours} hours, digging drops from {usualFirst} to {usualLast} bins per order without anyone sorting them."
+      ]
+    },
+    {
+      "heading": "The Simple Planner Drives at Most 7% Farther",
+      "chart": "@conflicts",
+      "text": [
+        "My planner takes robots one at a time. Another method, called conflict-based search, looks for the best plan for all robots together. It saves up to \u0000{searchMany}\u0000% of the driving, but with 16 robots it solves only 1 of {perSize} problems before it reaches its search limit."
+      ]
+    },
+    {
+      "heading": "Better Rules Deliver {freshGain}% More",
+      "chart": "@tuning",
+      "text": [
+        "Small rules decide which order a robot takes and when it charges. I tried {candidates} combinations. The best one also won on all {freshShifts} days it had never seen."
+      ]
+    }
   ],
-  [
-   "rails",
-   "Rail grid, {pitchCm} cm cells"
+  "log": [
+    {
+      "title": "One Charging Robot Stopped Everyone",
+      "symptom": "After some breakdowns nothing moved for up to half an hour.",
+      "cause": "The fleet waited until every robot had stopped. A robot at a charger did not count as stopped until it was full.",
+      "fix": "The fleet now waits only for robots that were moving. A test fails if it stands still for 15 s."
+    },
+    {
+      "title": "Long Trips Were Reserved Too Short",
+      "symptom": "The checking program found robots too close together, although the plans looked fine.",
+      "cause": "Two numbers that should have been equal differed by a tiny rounding error, and part of the trip was left out.",
+      "fix": "The trip time now comes from one formula that does not compare the two."
+    },
+    {
+      "title": "Ports Stood Empty While Robots Waited",
+      "symptom": "Adding robots stopped helping, and people at the ports had nothing to do.",
+      "cause": "Each port only remembered when its last booking ended. It ignored free time between bookings.",
+      "fix": "Robots now look for the first free opening at the {portChoices} best ports."
+    },
+    {
+      "title": "The Wheel Simulation Became Unstable",
+      "symptom": "In the first test the wheels spun at an impossible speed.",
+      "cause": "When a robot is almost standing still, a tiny change in wheel speed looks like a huge slip.",
+      "fix": "Slip is now measured against at least {slipReference} m/s, and the simulation stays stable."
+    }
   ],
-  [
-   "stack",
-   "Stacked bins"
-  ]
- ],
- "results": [
-  {
-   "heading": "Safety Is Almost Free",
-   "chart": "@stops",
-   "text": [
-    "I stopped a running fleet at {stops} random moments. Without room to brake, {tightHits} stops ended in a crash. With it, none did.",
-    "The safe fleet still delivers {roomyThroughput} bins an hour. The risky one delivers {tightThroughput}."
-   ]
-  },
-  {
-   "heading": "Each Extra Robot Delivers Less",
-   "chart": "@throughput",
-   "text": [
-    "{smallFleet} robots deliver {smallEach} bins an hour each. With {kneeRobots} it is {kneeEach} each. With more than 80, robots spend more time waiting for each other."
-   ]
-  },
-  {
-   "heading": "A Crowded Grid Means Waiting",
-   "chart": "@time",
-   "text": [
-    "With {sixtyRobots} robots, each one spends at most {sixtyWait}% of its time waiting. With {largestFleet} it is {largeFleetWait}%."
-   ]
-  },
-  {
-   "heading": "A Breakdown Costs {standstill} Seconds",
-   "chart": "@breakdowns",
-   "text": [
-    "That is how long the fleet stands still on average before the first robot moves again. With a breakdown every {breakdownMinutes} minutes, the warehouse delivers {breakdownCost}% less."
-   ]
-  },
-  {
-   "heading": "Popular Bins Rise to the Top",
-   "chart": "@digging",
-   "text": [
-    "A returned bin goes on top of a stack. So bins that are ordered often stay near the top and rare ones sink. Over {digHours} hours, digging drops from {usualFirst} to {usualLast} bins per order without anyone sorting them."
-   ]
-  },
-  {
-   "heading": "The Simple Planner Drives at Most 7% Farther",
-   "chart": "@conflicts",
-   "text": [
-    "My planner takes robots one at a time. Another method, called conflict-based search, looks for a better plan for everyone at once. It saves up to {turnLoss}% of the driving, but with 16 robots it solves only {searchMany} of {perSize} problems before it runs out of tries."
-   ]
-  },
-  {
-   "heading": "Better Rules Deliver {freshGain}% More",
-   "chart": "@tuning",
-   "text": [
-    "Small rules decide which order a robot takes and when it charges. I tried {candidates} combinations. The best one also won on all {freshShifts} days it had never seen."
-   ]
-  }
- ],
- "log": [
-  {
-   "title": "One Charging Robot Stopped Everyone",
-   "symptom": "After some breakdowns nothing moved for up to half an hour.",
-   "cause": "The fleet waited until every robot had stopped. A robot at a charger did not count as stopped until it was full.",
-   "fix": "The fleet now waits only for robots that were moving. A test fails if it stands still for 15 s."
-  },
-  {
-   "title": "Long Trips Were Booked Too Short",
-   "symptom": "The checking program found robots too close together, although the plans looked fine.",
-   "cause": "Two numbers that should have been equal differed by a tiny rounding error, and part of the trip was left out.",
-   "fix": "The trip time now comes from one formula that does not compare the two."
-  },
-  {
-   "title": "Ports Stood Empty While Robots Waited",
-   "symptom": "Adding robots stopped helping, and people at the ports had nothing to do.",
-   "cause": "Each port only remembered when its last booking ended. It ignored free time between bookings.",
-   "fix": "Robots now look for the first free opening at the {portChoices} best ports."
-  },
-  {
-   "title": "The Wheel Simulation Blew Up",
-   "symptom": "In the first test the wheels spun at an impossible speed.",
-   "cause": "When a robot is almost standing still, a tiny change in wheel speed looks like a huge slip.",
-   "fix": "Slip is now measured against at least {slipReference} m/s, and the simulation stays calm."
-  }
- ],
- "testIntro": "{testCount} automated checks run in about {testSeconds} s. These are the main ones.",
- "tests": [
-  "The robot keeps its grip just below the limit and slips just above it.",
-  "The planner's trip times match the detailed robot.",
-  "A robot alone on the grid takes the fastest route.",
-  "A fleet stopped at any of 42 moments never crashes.",
-  "After a breakdown, the fleet drives on within 15 s.",
-  "The crash checker finds a crash that was put there on purpose.",
-  "The same start gives the same day, down to the last digit.",
-  "No bin is ever lost or added."
- ],
- "notes": [
-  {
-   "heading": "Where the Numbers Come From",
-   "text": "A script reads every number on this page from saved simulation results. The robot's size, weight and speed are typical values and do not come from any company."
-  },
-  {
-   "heading": "What Is Left Out",
-   "text": "Robots always know where they are and follow their plans exactly. A person takes {service} s for every bin, and bins never get stuck."
-  },
-  {
-   "heading": "The Warehouses on This Page",
-   "text": "Both run the project's own C++ planner live in your browser."
-  },
-  {
-   "heading": "References",
-   "text": "Phillips and Likhachev (2011), SIPP, Safe Interval Path Planning. Sharon and others (2015), Conflict-Based Search. Silver (2005), Cooperative Pathfinding."
-  }
- ],
- "run": "# The fleet, in C++, from the repository folder\ncmake -S engine -B build\ncmake --build build\n./build/engine_tests\n./build/shift --robots 60 --hours 2 --failure-minutes 30 --log shift.txt\n./build/check_log shift.txt\n./build/study            # every study, about an hour on two cores, or name one\n\n% The robot, in MATLAB\ncd tests\nrunAllTests\ncd ..\naddpath scripts\nrunRobotStudy\n\n# Then, for this page's data\npython3 tools/export_web_data.py <site page folder> <site projects.json>",
- "shiftIntro": "Build a warehouse that delivers {target} bins an hour for as little money as you can. Choose how many robots, ports and chargers to buy, then run it. Click a robot to break it and watch the others drive around it.",
- "shiftNote": "A port is where a person picks up a bin. A robot costs ${robotPrice}, a port ${portPrice} and a charger ${chargerPrice}, all made up for this game. Bins are counted from minute {countFrom} to minute {countTo}.",
- "stopIntro": "Both warehouses start the same. On the left, robots drive as close together as the plan allows. On the right, each one keeps room to brake. Stop everyone at once and see who crashes.",
- "stopNote": "The robot with the cross breaks down, and {reaction} s later all others brake. Find a Collision keeps trying different moments until the left side has a crash."
+  "testIntro": "{testCount} automated checks run in about {testSeconds} s. These are the main ones.",
+  "tests": [
+    "The robot keeps its grip just below the limit and slips just above it.",
+    "The planner's trip times match the detailed robot.",
+    "A robot alone on the grid takes the fastest route.",
+    "A fleet stopped at any of 42 moments never crashes.",
+    "After a breakdown, the fleet drives on within 15 s.",
+    "The crash checker finds a crash that was put there on purpose.",
+    "The same start gives the same day, down to the last digit.",
+    "No bin is ever lost or added."
+  ],
+  "notes": [
+    {
+      "heading": "Where the Numbers Come From",
+      "text": "A script reads every number on this page from saved simulation results. The robot's size, weight and speed are typical values and do not come from any company."
+    },
+    {
+      "heading": "What Is Left Out",
+      "text": "Robots always know where they are and follow their plans exactly. A person takes {service} s for every bin, and bins never get stuck."
+    },
+    {
+      "heading": "The Warehouses on This Page",
+      "text": "Both run the project's own C++ planner live in your browser."
+    },
+    {
+      "heading": "References",
+      "text": "Phillips and Likhachev (2011), SIPP, Safe Interval Path Planning. Sharon and others (2015), Conflict-Based Search. Silver (2005), Cooperative Pathfinding."
+    }
+  ],
+  "run": "# The fleet, in C++, from the repository folder\ncmake -S engine -B build\ncmake --build build\n./build/engine_tests\n./build/shift --robots 60 --hours 2 --failure-minutes 30 --log shift.txt\n./build/check_log shift.txt\n./build/study            # every study, about an hour on two cores, or name one\n\n% The robot, in MATLAB\ncd tests\nrunAllTests\ncd ..\naddpath scripts\nrunRobotStudy\n\n# Then, for this page's data\npython3 tools/export_web_data.py <site page folder> <site projects.json>",
+  "shiftIntro": "Build a warehouse that delivers {target} bins an hour for as little money as you can. Choose how many robots, ports and chargers to buy, then run it. Click a robot to break it and watch the others drive around it.",
+  "shiftNote": "A port is where a person picks up a bin. A robot costs ${robotPrice}, a port ${portPrice} and a charger ${chargerPrice}, all made up for this game. Bins are counted from minute {countFrom} to minute {countTo}.",
+  "stopIntro": "Both warehouses start the same. On the left, robots drive as close together as the plan allows. On the right, each one keeps room to brake. Stop everyone at once and see who crashes.",
+  "stopNote": "The robot with the cross breaks down, and {reaction} s later all others brake. Find a Collision keeps trying different moments until the left side has a crash."
 }
