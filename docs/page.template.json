@@ -85,10 +85,10 @@
    ]
   },
   {
-   "heading": "More Robots Help, up to a Point",
+   "heading": "Each Extra Robot Delivers Less",
    "chart": "@throughput",
    "text": [
-    "{smallFleet} robots deliver {smallEach} bins an hour each. With {kneeRobots} it is {kneeEach} each. After that the grid is so full that robots mostly get in each other's way."
+    "{smallFleet} robots deliver {smallEach} bins an hour each. With {kneeRobots} it is {kneeEach} each. With more than 80, robots spend more time waiting for each other."
    ]
   },
   {
@@ -113,7 +113,7 @@
    ]
   },
   {
-   "heading": "A Simple Method That Keeps Up",
+   "heading": "The Simple Planner Drives at Most 7% Farther",
    "chart": "@conflicts",
    "text": [
     "My planner takes robots one at a time. Another method, called conflict-based search, looks for a better plan for everyone at once. It saves up to {turnLoss}% of the driving, but with 16 robots it solves only {searchMany} of {perSize} problems before it runs out of tries."
