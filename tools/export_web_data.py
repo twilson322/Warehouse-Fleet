@@ -22,7 +22,7 @@ STOP = {
     "start": 200,
     "pace": 3,
     "slow": 0.5,
-    "mostTries": 80,
+    "mostTries": 200,
     "setup": {"size": 24, "robots": 18, "ports": 18, "chargers": 6, "seed": 5},
 }
 
