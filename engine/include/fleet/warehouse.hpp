@@ -9,18 +9,26 @@
 
 namespace fleet {
 
-enum class Task { kDig, kPark, kLift, kPort, kReturn, kCharge };
+enum class Task { kFetch, kPort, kReturn, kCharge };
+
+// One place for a bin.
+struct Slot {
+  int shelf = -1;  // cell
+  int level = 0;   // from 0 at the floor
+};
 
 // Something a robot does while standing on a cell.
 struct Stop {
-  Task task = Task::kDig;
+  Task task = Task::kFetch;
   int cell =
       -1;  // -1 until the drive there is planned, when any port or one of the options will do
   double stay = 0;       // s
   bool carries = false;  // holds a bin on the way there
+  Slot slot = {};        // where it takes or leaves the bin
   struct Option {
     int cell;
     double stay;
+    Slot slot = {};
   };
   std::vector<Option> options = {};
 };
@@ -37,18 +45,18 @@ struct DrivenRun {
 struct Sight {
   double x = 0, y = 0;  // cells
   bool drives = false, carries = false, broken = false, busy = false;
-  Task task = Task::kDig;
-  double hoist =
-      0;  // how far the gripper is lowered, from 0 inside the robot to 1 on top of the stack
+  Task task = Task::kFetch;
+  double lift = 0;   // m that the fork is raised
+  double reach = 0;  // from -1 to 1, how far the fork is out along x
 };
 
 struct Delivery {
   double ordered = 0, picked = 0;
-  int dug = 0;
+  double away = 0;  // s of drive between the bin's shelf and the closest port
 };
 
 struct Shares {
-  double drive = 0, hoist = 0, port = 0, charge = 0, wait = 0, broken = 0;
+  double drive = 0, reach = 0, port = 0, charge = 0, wait = 0, broken = 0;
 };
 
 struct Breakdown {
@@ -84,7 +92,8 @@ class Warehouse {
   Shares shares(double from, double to) const;
   Sight look(int robot,
              double time) const;  // at a time that has been planned and not yet passed by much
-  int stackSize(int cell) const { return int(stacks_[cell].size()); }
+  // The bin in a place, or -1.
+  int binAt(const Slot& slot) const { return bins_[index(slot)]; }
 
  private:
   struct Leg {
@@ -99,7 +108,7 @@ class Warehouse {
     std::deque<Stop> pending;  // stops not planned yet
     std::vector<Leg> legs;     // planned and not finished
     double ordered = 0;
-    int dug = 0;  // of the order it is on
+    double away = 0;  // of the order it is on
   };
   struct Activity {
     double from, to;
@@ -109,20 +118,21 @@ class Warehouse {
 
   void step(double now, int robot);
   bool startOrder(double now, int robot);
-  int binsAbove(int bin) const;
   std::vector<size_t> rankOrders(double now, const Place& robot) const;
-  std::optional<std::deque<Stop>> missionFor(int bin, double now, std::vector<int>& parked) const;
-  std::vector<Stop::Option> returnOptions(int stack, int level, double now,
-                                          const std::vector<int>& parked) const;
-  void moveTopBin(int from, int to);
+  std::deque<Stop> missionFor(int bin, double now) const;
+  std::vector<Stop::Option> returnOptions(const Slot& home, double now) const;
+  size_t index(const Slot& slot) const {
+    return size_t(slot.shelf * parameters_.levels + slot.level);
+  }
+  // The aisle cell in front of a shelf.
+  int front(int shelf) const { return front_[size_t(shelf)]; }
   double interrupt(int robot, double time);
   Place brake(int robot, const Leg& leg, double time);
   bool startCharge(int robot);
-  void reserveStacks(const Robot& robot);
+  void reserveSlots(const Robot& robot);
   bool planPending(int robot, double slack, int effort);
   std::vector<Stop::Option> closestPorts(int from, double now) const;
-  int parkingFor(int stack, int from, double now, const std::vector<int>& taken) const;
-  double hoistTime(int bins_left_in_stack) const;
+  double reachTime(int level) const;
   int cellsOf(const Run& run) const;
   double legEnergy(const Leg& leg) const;
   void finishLegs(Robot& robot, int number, double now);
@@ -133,10 +143,12 @@ class Warehouse {
   Planner planner_;
   std::mt19937 random_;
   std::vector<int> ports_, chargers_, homes_;
-  std::vector<char> reserved_cell_;       // ports and chargers hold no bins
-  std::vector<std::vector<int>> stacks_;  // bins from the bottom up
-  std::vector<int> stack_of_;             // by bin, -1 while it is away
-  std::vector<double> stack_busy_;        // until when a mission is still using a stack
+  std::vector<int> front_;          // by cell, -1 where no shelf stands
+  std::vector<Slot> slots_;         // every place for a bin
+  std::vector<int> bins_;           // by place, -1 where it is empty
+  std::vector<Slot> slot_of_;       // by bin, already the next one while it is away
+  std::vector<double> slot_busy_;   // until when a mission is still using a place
+  std::vector<double> to_port_;     // by shelf cell, s of drive to the closest port
   std::vector<double> popularity_;        // cumulative weights
   std::vector<int> ranked_;               // bins by popularity
   struct Order {

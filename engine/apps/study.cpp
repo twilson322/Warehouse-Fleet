@@ -66,18 +66,18 @@ replay::Shift logOf(const Warehouse& warehouse) {
 
 std::string describe(const Warehouse& warehouse, double from, double to) {
   const Shares shares = warehouse.shares(from, to);
-  double dug = 0;
+  double away = 0;
   int orders = 0;
   for (const Delivery& delivery : warehouse.deliveries()) {
     if (delivery.picked >= from && delivery.picked < to) {
-      dug += delivery.dug;
+      away += delivery.away;
       ++orders;
     }
   }
   std::ostringstream out;
   out << "\"throughput\": " << warehouse.throughput(from, to)
-      << ", \"dug\": " << dug / std::max(orders, 1) << ", \"drive\": " << shares.drive
-      << ", \"hoist\": " << shares.hoist << ", \"port\": " << shares.port
+      << ", \"away\": " << away / std::max(orders, 1) << ", \"drive\": " << shares.drive
+      << ", \"reach\": " << shares.reach << ", \"port\": " << shares.port
       << ", \"charge\": " << shares.charge << ", \"wait\": " << shares.wait
       << ", \"broken\": " << shares.broken << ", \"lowest_charge\": " << warehouse.lowestCharge();
   return out.str();
@@ -87,15 +87,15 @@ std::string describe(const Warehouse& warehouse, double from, double to) {
 Parameters smallWarehouse() {
   Parameters parameters;
   parameters.width = parameters.height = 28;
-  parameters.ports = 12;
+  parameters.ports = 24;
   parameters.chargers = 8;
-  parameters.robots = 30;
+  parameters.robots = 25;
   return parameters;
 }
 
 // Throughput and time use as the fleet grows, every shift replayed by the independent checker.
 std::string scaling() {
-  const std::vector<int> sizes = {10, 20, 30, 40, 50, 60, 70, 80, 90, 100};
+  const std::vector<int> sizes = {5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60};
   constexpr int kSeeds = 2;
   std::vector<std::string> rows(sizes.size() * kSeeds);
   inParallel(int(rows.size()), [&](int i) {
@@ -118,7 +118,7 @@ std::string scaling() {
 }
 
 std::string ports() {
-  const std::vector<int> counts = {6, 12, 18, 24, 30, 36};
+  const std::vector<int> counts = {20, 24, 28, 32, 36, 40};
   std::vector<std::string> rows(counts.size());
   inParallel(int(rows.size()), [&](int i) {
     Parameters parameters;
@@ -133,9 +133,9 @@ std::string ports() {
   return list(rows);
 }
 
-// Bins dug out per order, hour by hour, when some bins are asked for far more often than others and
-// when none are.
-std::string digging() {
+// Drive between a bin's shelf and the closest port, hour by hour, when some bins are asked for far
+// more often than others and when none are.
+std::string sorting() {
   const std::vector<double> popularities = {0, 0.8, 1.2};
   constexpr int kHours = 12;
   std::vector<std::string> rows(popularities.size());
@@ -144,22 +144,22 @@ std::string digging() {
     parameters.popularity = popularities[size_t(i)];
     Warehouse warehouse(parameters);
     warehouse.runUntil(kHours * kHour);
-    std::vector<double> dug(kHours);
+    std::vector<double> away(kHours);
     std::vector<double> orders(kHours);
     std::vector<double> rate(kHours);
     for (const Delivery& delivery : warehouse.deliveries()) {
       const size_t hour = size_t(delivery.picked / kHour);
-      if (hour < dug.size()) {
-        dug[hour] += delivery.dug;
+      if (hour < away.size()) {
+        away[hour] += delivery.away;
         ++orders[hour];
       }
     }
-    for (size_t h = 0; h < dug.size(); ++h) {
-      dug[h] /= orders[h];
+    for (size_t h = 0; h < away.size(); ++h) {
+      away[h] /= orders[h];
       rate[h] = orders[h];
     }
     std::ostringstream row;
-    row << "{\"popularity\": " << parameters.popularity << ", \"dug\": " << list(dug)
+    row << "{\"popularity\": " << parameters.popularity << ", \"away\": " << list(away)
         << ", \"throughput\": " << list(rate) << "}";
     rows[size_t(i)] = row.str();
   });
@@ -168,7 +168,7 @@ std::string digging() {
 
 // How long an order waits as orders come in faster.
 std::string waiting() {
-  const std::vector<double> loads = {200, 400, 600, 700, 800, 900, 1000, 1100};
+  const std::vector<double> loads = {300, 600, 900, 1000, 1100, 1200, 1300, 1400};
   std::vector<std::string> rows(loads.size());
   inParallel(int(rows.size()), [&](int i) {
     Parameters parameters = smallWarehouse();
@@ -374,7 +374,7 @@ std::string conflicts() {
 int main(int argc, char** argv) {
   const std::pair<const char*, std::string (*)()> studies[] = {
       {"conflicts", conflicts},   {"stops", stops},     {"margins", margins},
-      {"ports", ports},           {"digging", digging}, {"waiting", waiting},
+      {"ports", ports},           {"sorting", sorting}, {"waiting", waiting},
       {"breakdowns", breakdowns}, {"tuning", tuning},   {"scaling", scaling}};
   bool ran = false;
   for (const auto& [name, study] : studies) {
@@ -388,7 +388,7 @@ int main(int argc, char** argv) {
   }
   if (!ran) {
     return std::fprintf(stderr,
-                        "studies: conflicts stops margins ports digging waiting breakdowns tuning "
+                        "studies: conflicts stops margins ports sorting waiting breakdowns tuning "
                         "scaling\n"),
            1;
   }

@@ -65,9 +65,47 @@ void aloneTheRobotDrivesTheShortestTime() {
     const int across = std::abs(from % 20 - to % 20);
     const int along = std::abs(from / 20 - to / 20);
     const double shortest = planner.motion().duration(across) + planner.motion().duration(along) +
-                            (across && along ? parameters.wheel_swap : 0);
+                            (across && along ? parameters.wheel_turn : 0);
     expect(leg && std::abs(leg->end.time - shortest) < 1e-9, "the drive is not the shortest");
   }
+}
+
+// Around a wall of shelves with one opening, the route is known by hand.
+void theRobotDrivesAroundShelves() {
+  const Parameters parameters = smallWarehouse();
+  Planner planner(parameters);
+  for (int y = 0; y < parameters.height; ++y) {
+    if (y != 15) {
+      planner.standShelf(planner.cell(10, y));
+    }
+  }
+  const int from = planner.cell(8, 5);
+  const int to = planner.cell(12, 5);
+  const auto leg = planner.plan(at(from), to, kNever / 2);
+  const double by_hand =
+      2 * planner.motion().duration(10) + planner.motion().duration(4) + 2 * parameters.wheel_turn;
+  expect(leg && std::abs(leg->end.time - by_hand) < 1e-9, "the way around is not the shortest");
+  expect(std::abs(planner.emptyDrive(from, to) - by_hand) < 1e-4, "the estimate is wrong");
+}
+
+void nobodyDrivesThroughAShelf() {
+  Parameters parameters = smallWarehouse();
+  parameters.failure_interval = 600;
+  Warehouse warehouse(parameters);
+  warehouse.runUntil(3600);
+  int cells = 0;
+  for (const DrivenRun& run : warehouse.runs()) {
+    const int offset = std::abs(run.to - run.from);
+    const int step = (run.to > run.from ? 1 : -1) * (offset >= parameters.width ? parameters.width : 1);
+    for (int cell = run.from;; cell += step) {
+      expect(!warehouse.planner().isShelf(cell), "a run crosses a shelf");
+      ++cells;
+      if (cell == run.to) {
+        break;
+      }
+    }
+  }
+  expect(cells > 10000, "too few runs to test anything");
 }
 
 void aClosedRowIsCrossedOnlyAfterItOpens() {
@@ -157,17 +195,21 @@ void theSameSeedGivesTheSameShift() {
 void noBinIsLost() {
   Parameters parameters = smallWarehouse();
   Warehouse warehouse(parameters);
-  const auto inStacks = [&] {
-    int bins = 0;
+  const auto inShelves = [&] {
+    std::vector<int> bins;
     for (int cell = 0; cell < parameters.width * parameters.height; ++cell) {
-      bins += warehouse.stackSize(cell);
+      for (int level = 0; level < parameters.levels; ++level) {
+        if (const int bin = warehouse.binAt({cell, level}); bin >= 0) {
+          bins.push_back(bin);
+        }
+      }
     }
+    std::sort(bins.begin(), bins.end());
     return bins;
   };
-  const int before = inStacks();
+  const auto before = inShelves();
   warehouse.runUntil(3600);
-  expect(before - inStacks() >= 0 && before - inStacks() <= parameters.robots,
-         "bins are missing or were made up");
+  expect(before.size() > 500 && before == inShelves(), "bins are missing or in two places");
 }
 
 void searchNeverLosesToPlanningInTurn() {
@@ -203,6 +245,8 @@ int main() {
   const std::pair<const char*, void (*)()> tests[] = {
       {"moveTimesMatchTheRobotModel", moveTimesMatchTheRobotModel},
       {"aloneTheRobotDrivesTheShortestTime", aloneTheRobotDrivesTheShortestTime},
+      {"theRobotDrivesAroundShelves", theRobotDrivesAroundShelves},
+      {"nobodyDrivesThroughAShelf", nobodyDrivesThroughAShelf},
       {"aClosedRowIsCrossedOnlyAfterItOpens", aClosedRowIsCrossedOnlyAfterItOpens},
       {"aStopAtAnyMomentIsSafe", aStopAtAnyMomentIsSafe},
       {"aShiftWithBreakdownsHasNoCollisions", aShiftWithBreakdownsHasNoCollisions},

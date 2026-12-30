@@ -6,31 +6,35 @@ namespace fleet {
 // Every tunable value of the fleet, in SI units. The robot's motion matches
 // +fleet/defaultParameters.m.
 struct Parameters {
-  // Grid. Ports share the two edges along x, and chargers the two along y.
+  // Floor, divided into square cells. Ports share the two edges along x, and chargers the two
+  // along y. Shelves stand in pairs with an aisle on either side.
   int width = 40, height = 40;
-  double pitch = 0.5;  // m between cells
-  int ports = 24;
+  double pitch = 0.8;  // m between cells
+  int ports = 36;
   int chargers = 16;
-  int stack_height = 10;     // bins
-  double bin_height = 0.33;  // m
-  double fill = 0.8;         // share of bin places in use
+  int margin = 3;             // cells of open floor along every wall
+  int shelf_length = 8;       // cells between two cross aisles
+  int aisle = 2;              // cells, one lane for each of the shelves beside it
+  int levels = 8;             // bins above each other on one cell of shelf
+  double level_height = 0.4;  // m
+  double fill = 0.8;          // share of bin places in use
 
   // One robot
-  int robots = 60;
-  double speed = 3.0;         // m/s
-  double acceleration = 1.4;  // m/s^2, below the wheels' slip limit
-  double wheel_swap = 1.0;    // s to change between the rails along x and along y
-  double grip_time = 1.8;     // s to grab or release a bin, at any depth
-  double hoist_speed = 1.6;   // m/s
-  double port_hoist = 3.5;    // s to lower a bin into a port, and again to lift it out
+  int robots = 40;
+  double speed = 2.5;          // m/s
+  double acceleration = 1.2;   // m/s^2, below the wheels' slip limit
+  double wheel_turn = 1.0;     // s to turn all four wheels from along x to along y
+  double reach_time = 4.0;     // s to slide the fork out, take or leave a bin, and slide it in
+  double lift_speed = 1.2;     // m/s of the fork on the mast
+  double port_handover = 3.5;  // s to set a bin down at a port, and again to pick it up
   double service = 12;        // s a person picks from a bin
 
   // Battery
   double battery = 1.2 * 3.6e6;  // J
   double charger_power = 1500;   // W into the battery
   double standby_power = 60;     // W
-  double hoist_mass = 38;        // kg of bin, goods and gripper
-  double hoist_efficiency = 0.6;
+  double lift_mass = 45;         // kg of bin, goods and fork
+  double lift_efficiency = 0.6;
 
   // Orders
   double popularity =
@@ -48,7 +52,7 @@ struct Parameters {
   double charge_below = 0.3;  // battery share at which a robot goes to charge
   double charge_until = 0.9;  // battery share at which it comes back
   double return_pull =
-      0.5;  // 0 returns a bin to where it came from, 1 to the closest place to the port
+      0.5;  // 0 returns a bin to where it came from, 1 to the free place closest to a port
 
   // Breakdowns
   double failure_interval = 0;  // s between breakdowns across the fleet, 0 for none

@@ -4,7 +4,7 @@ function testCellTiming()
 parameters = fleet.defaultParameters();
 cells = 14;
 profile = fleet.robot.moveProfile(cells, parameters);
-time = (0:1e-4:profile.duration).';
+time = (0:1e-5:profile.duration).';
 acceleration = parameters.drive.acceleration_mps2 * ...
     ((time < profile.ramp) - (time > profile.duration - profile.ramp));
 distance = cumtrapz(time, cumtrapz(time, acceleration)) / parameters.grid.pitch_m;

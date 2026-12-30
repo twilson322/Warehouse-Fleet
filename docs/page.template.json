@@ -1,7 +1,7 @@
 {
   "summary": "A simulated warehouse where up to {largestFleet} robots pick up and deliver bins without a single collision, even when one of them breaks down.",
-  "coverAlt": "Orange robots driving on rails over a block of stacked green, pink and kraft bins, on dark green",
-  "dek": "Some warehouses stack their goods in bins, and robots drive on rails across the top to fetch them. I simulated one with up to {largestFleet} robots. A planner written in C++ decides where every robot drives and when, so that none of them ever collide, even when one breaks down.",
+  "coverAlt": "Orange robots with tall masts driving between shelves full of green, pink and kraft bins, on dark green",
+  "dek": "In this warehouse, robots drive between tall shelves and bring bins to people. I designed the robot and simulated up to {largestFleet} of them. A planner written in C++ decides where every robot drives and when, so that none of them ever collide, even when one breaks down.",
   "figures": [
     {
       "value": "{collisions}",
@@ -23,11 +23,11 @@
   "story": [
     {
       "heading": "How the Warehouse Works",
-      "text": "Bins are stacked up to {stackHeight} high under a grid of rails. A robot parks above a stack, lifts a bin inside itself and brings it to a person at the edge. If the bin is buried, the robot first moves the ones on top."
+      "text": "Bins stand on shelves, {levels} above each other. A robot stops in front of a shelf, lifts its fork, slides it under a bin and pulls the bin in between its two posts. It then drives to a person at the edge, and later puts the bin back on any free shelf."
     },
     {
       "heading": "One Robot",
-      "text": "I simulated one robot in detail, with its motors, battery and wheels. It is tall and narrow, so it tips back a little when it speeds up. That takes weight off the front wheels, and they start to slip. This sets how hard the robots may accelerate."
+      "text": "I simulated one robot in detail, with its motors, battery and wheels. It carries a tall mast, so it tips back a little when it speeds up. That takes weight off the front wheels. At {slipsAt} m/s² they start to slip, so the robots only use {acceleration} m/s²."
     },
     {
       "heading": "Planning the Traffic",
@@ -43,7 +43,7 @@
     }
   ],
   "section": [
-    "One robot over its stack, taken apart. It has two sets of wheels, one for each direction."
+    "One robot in front of its shelf, taken apart. All four wheels turn, so it can drive forward or sideways without turning its body."
   ],
   "sectionLabels": [
     [
@@ -56,23 +56,27 @@
     ],
     [
       "wheels",
-      "Wheels for one direction"
+      "Four wheels that all turn"
     ],
     [
-      "lift",
-      "Second set, lowered to change direction"
+      "mast",
+      "Mast with two posts"
+    ],
+    [
+      "carriage",
+      "Carriage, climbs the mast"
+    ],
+    [
+      "fork",
+      "Fork, slides out to either side"
     ],
     [
       "bin",
       "Bin, up to {binKg} kg"
     ],
     [
-      "rails",
-      "Rail grid, {pitchCm} cm cells"
-    ],
-    [
-      "stack",
-      "Stacked bins"
+      "shelf",
+      "Shelf, {levels} bins high"
     ]
   ],
   "results": [
@@ -85,17 +89,17 @@
       ]
     },
     {
-      "heading": "Each Extra Robot Delivers Less",
+      "heading": "Too Many Robots Deliver Less",
       "chart": "@throughput",
       "text": [
-        "{smallFleet} robots deliver {smallEach} bins an hour each. With {kneeRobots} it is {kneeEach} each. With more than 80, robots spend more time waiting for each other."
+        "Up to {peakRobots} robots, every added robot helps, and the warehouse delivers {peakThroughput} bins an hour. With {largestFleet} robots on the same floor it delivers only {largestFleetRate}."
       ]
     },
     {
-      "heading": "A Crowded Grid Means Waiting",
+      "heading": "A Crowded Floor Means Waiting",
       "chart": "@time",
       "text": [
-        "With {sixtyRobots} robots, each one spends at most {sixtyWait}% of its time waiting. With {largestFleet} it is {largeFleetWait}%."
+        "With {peakRobots} robots, each one spends {peakWait}% of its time waiting for others. With {largestFleet} it is {largestFleetWait}%."
       ]
     },
     {
@@ -106,24 +110,24 @@
       ]
     },
     {
-      "heading": "Popular Bins Move to the Top",
-      "chart": "@digging",
+      "heading": "Popular Bins Move Closer",
+      "chart": "@sorting",
       "text": [
-        "A returned bin goes on top of a stack. So bins that are ordered often stay near the top and rare ones sink. Over {digHours} hours, digging drops from {usualFirst} to {usualLast} bins per order without anyone sorting them."
+        "A robot puts a bin back on a free shelf closer to the ports. So bins that are ordered often move closer and rare ones stay far away. Over {digHours} hours, the drive from shelf to port drops from {usualFirst} to {usualLast} s without anyone sorting them."
       ]
     },
     {
-      "heading": "The Simple Planner Drives at Most 7% Farther",
+      "heading": "The Simple Planner Drives {turnLoss}% Farther at Most",
       "chart": "@conflicts",
       "text": [
-        "My planner takes robots one at a time. Another method, called conflict-based search, looks for the best plan for all robots together. It saves up to \u0000{searchMany}\u0000% of the driving, but with 16 robots it solves only 1 of {perSize} problems before it reaches its search limit."
+        "My planner takes robots one at a time. Another method, called conflict-based search, looks for the best plan for all robots together. It saves up to {turnLoss}% of the driving, but with 16 robots it solves only {searchMany} of {perSize} problems before it reaches its search limit."
       ]
     },
     {
       "heading": "Better Rules Deliver {freshGain}% More",
       "chart": "@tuning",
       "text": [
-        "Small rules decide which order a robot takes and when it charges. I tried {candidates} combinations. The best one also won on all {freshShifts} days it had never seen."
+        "Small rules decide which order a robot takes and when it charges. I tried {candidates} combinations. On {freshShifts} days it had never seen, the best one won {freshWins} times."
       ]
     }
   ],
@@ -157,7 +161,9 @@
   "tests": [
     "The robot keeps its grip just below the limit and slips just above it.",
     "The planner's trip times match the detailed robot.",
-    "A robot alone on the grid takes the fastest route.",
+    "A robot alone on the floor takes the fastest route.",
+    "Around a wall of shelves, the route is the one worked out by hand.",
+    "No robot ever drives through a shelf.",
     "A fleet stopped at any of 42 moments never crashes.",
     "After a breakdown, the fleet drives on within 15 s.",
     "The crash checker finds a crash that was put there on purpose.",
@@ -182,7 +188,7 @@
       "text": "Phillips and Likhachev (2011), SIPP, Safe Interval Path Planning. Sharon and others (2015), Conflict-Based Search. Silver (2005), Cooperative Pathfinding."
     }
   ],
-  "run": "# The fleet, in C++, from the repository folder\ncmake -S engine -B build\ncmake --build build\n./build/engine_tests\n./build/shift --robots 60 --hours 2 --failure-minutes 30 --log shift.txt\n./build/check_log shift.txt\n./build/study            # every study, about an hour on two cores, or name one\n\n% The robot, in MATLAB\ncd tests\nrunAllTests\ncd ..\naddpath scripts\nrunRobotStudy\n\n# Then, for this page's data\npython3 tools/export_web_data.py <site page folder> <site projects.json>",
+  "run": "# The fleet, in C++, from the repository folder\ncmake -S engine -B build\ncmake --build build\n./build/engine_tests\n./build/shift --robots 40 --hours 2 --failure-minutes 30 --log shift.txt\n./build/check_log shift.txt\n./build/study            # every study, about an hour on two cores, or name one\n\n% The robot, in MATLAB\ncd tests\nrunAllTests\ncd ..\naddpath scripts\nrunRobotStudy\n\n# Then, for this page's data\npython3 tools/export_web_data.py <site page folder> <site projects.json>",
   "shiftIntro": "Build a warehouse that delivers {target} bins an hour for as little money as you can. Choose how many robots, ports and chargers to buy, then run it. Click a robot to break it and watch the others drive around it.",
   "shiftNote": "A port is where a person picks up a bin. A robot costs ${robotPrice}, a port ${portPrice} and a charger ${chargerPrice}, all made up for this game. Bins are counted from minute {countFrom} to minute {countTo}.",
   "stopIntro": "Both warehouses start the same. On the left, robots drive as close together as the plan allows. On the right, each one keeps room to brake. Stop everyone at once and see who crashes.",

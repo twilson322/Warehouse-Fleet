@@ -1,5 +1,6 @@
 #pragma once
 #include <functional>
+#include <memory>
 #include <optional>
 #include <queue>
 #include <vector>
@@ -25,7 +26,7 @@ struct Place {
   double since = -kNever,
          commit = -kNever;  // when it began to cover the cell, and could last have avoided it
   double time = 0;          // free to go from here on
-  int axis = 0;             // rails it stands on: 0 either, 1 along x, 2 along y
+  int axis = 0;             // way its wheels point: 0 either, 1 along x, 2 along y
 };
 
 struct Leg {
@@ -66,7 +67,10 @@ class Planner {
   }
   // The first moment from `after` on at which the cell is free for `stay` seconds, or kNever.
   double opensAt(int cell, double after, double stay) const;
-  double emptyDrive(int from, int to, int axis = 0) const;  // s on a grid without other robots
+  // s on a floor without other robots, or kNever if shelves are in the way everywhere
+  double emptyDrive(int from, int to, int axis = 0) const;
+  void standShelf(int cell);  // no robot can drive here from now on
+  bool isShelf(int cell) const { return shelf_[size_t(cell)]; }
   const std::vector<Booking>& bookings(int cell) const { return tables_[cell]; }
 
  private:
@@ -94,11 +98,16 @@ class Planner {
   void reachGaps(int parent, int axis, double ready, const std::vector<int>& path);
   Leg traceBack(int last) const;
 
+  // Drive times to one cell from every cell and way the wheels can point.
+  const std::vector<double>& drivesTo(int goal) const;
+
   int width_, height_;
-  double swap_, reaction_;
+  double turn_, reaction_;
   bool can_always_stop_;
   Motion motion_;
   std::vector<std::vector<Booking>> tables_;
+  std::vector<char> shelf_;
+  std::shared_ptr<std::vector<std::vector<double>>> drives_;  // by goal, filled when first asked for
   std::vector<Node> nodes_;
   using Estimate = std::pair<double, int>;  // of the arrival, and the node it belongs to
   std::priority_queue<Estimate, std::vector<Estimate>, std::greater<>> open_;

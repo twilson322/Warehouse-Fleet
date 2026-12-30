@@ -1,14 +1,14 @@
 [
-  {"room_to_stop": false, "seed": 11, "throughput": 2183, "dug": 2.79295, "drive": 0.314621, "hoist": 0.244407, "port": 0.192081, "charge": 0.166717, "wait": 0.082175, "broken": 0, "lowest_charge": 0.286689},
-  {"room_to_stop": true, "seed": 11, "throughput": 2164, "dug": 2.83965, "drive": 0.311402, "hoist": 0.245452, "port": 0.190617, "charge": 0.165733, "wait": 0.0867959, "broken": 0, "lowest_charge": 0.26759},
-  {"room_to_stop": false, "seed": 12, "throughput": 2196, "dug": 2.85428, "drive": 0.316412, "hoist": 0.253349, "port": 0.193198, "charge": 0.152505, "wait": 0.0845362, "broken": 0, "lowest_charge": 0.285882},
-  {"room_to_stop": true, "seed": 12, "throughput": 2182, "dug": 2.86159, "drive": 0.31618, "hoist": 0.252462, "port": 0.192272, "charge": 0.149883, "wait": 0.089204, "broken": 0, "lowest_charge": 0.277309},
-  {"room_to_stop": false, "seed": 13, "throughput": 2204, "dug": 2.88838, "drive": 0.32313, "hoist": 0.255015, "port": 0.194126, "charge": 0.14249, "wait": 0.0852384, "broken": 0, "lowest_charge": 0.276627},
-  {"room_to_stop": true, "seed": 13, "throughput": 2191, "dug": 2.86627, "drive": 0.320872, "hoist": 0.252653, "port": 0.192888, "charge": 0.142931, "wait": 0.0906553, "broken": 0, "lowest_charge": 0.27827},
-  {"room_to_stop": false, "seed": 14, "throughput": 2184, "dug": 2.88416, "drive": 0.312758, "hoist": 0.252234, "port": 0.19216, "charge": 0.161074, "wait": 0.0817739, "broken": 0, "lowest_charge": 0.209869},
-  {"room_to_stop": true, "seed": 14, "throughput": 2162, "dug": 2.85245, "drive": 0.31576, "hoist": 0.247715, "port": 0.19013, "charge": 0.160026, "wait": 0.0863686, "broken": 0, "lowest_charge": 0.238938},
-  {"room_to_stop": false, "seed": 15, "throughput": 2215, "dug": 2.84108, "drive": 0.315339, "hoist": 0.252751, "port": 0.194894, "charge": 0.154636, "wait": 0.0823797, "broken": 0, "lowest_charge": 0.285621},
-  {"room_to_stop": true, "seed": 15, "throughput": 2195, "dug": 2.83098, "drive": 0.316718, "hoist": 0.24666, "port": 0.193088, "charge": 0.155805, "wait": 0.0877286, "broken": 0, "lowest_charge": 0.280933},
-  {"room_to_stop": false, "seed": 16, "throughput": 2079, "dug": 2.95863, "drive": 0.30032, "hoist": 0.245005, "port": 0.182723, "charge": 0.195848, "wait": 0.0761043, "broken": 0, "lowest_charge": 0.181151},
-  {"room_to_stop": true, "seed": 16, "throughput": 2065, "dug": 2.94334, "drive": 0.299991, "hoist": 0.24229, "port": 0.181811, "charge": 0.1949, "wait": 0.0810084, "broken": 0, "lowest_charge": 0.214535}
+  {"room_to_stop": false, "seed": 11, "throughput": 2108, "away": 6.90403, "drive": 0.351873, "reach": 0.152742, "port": 0.278344, "charge": 0.133059, "wait": 0.0839817, "broken": 0, "lowest_charge": 0.295536},
+  {"room_to_stop": true, "seed": 11, "throughput": 2041, "away": 6.90802, "drive": 0.357464, "reach": 0.147484, "port": 0.26979, "charge": 0.133277, "wait": 0.0919853, "broken": 0, "lowest_charge": 0.295594},
+  {"room_to_stop": false, "seed": 12, "throughput": 2063, "away": 6.46712, "drive": 0.336159, "reach": 0.153159, "port": 0.272321, "charge": 0.159455, "wait": 0.0789053, "broken": 0, "lowest_charge": 0.295457},
+  {"room_to_stop": true, "seed": 12, "throughput": 2040, "away": 6.47362, "drive": 0.336725, "reach": 0.151915, "port": 0.269506, "charge": 0.159308, "wait": 0.0825451, "broken": 0, "lowest_charge": 0.29479},
+  {"room_to_stop": false, "seed": 13, "throughput": 2098, "away": 6.4851, "drive": 0.356164, "reach": 0.153649, "port": 0.276646, "charge": 0.127667, "wait": 0.0858752, "broken": 0, "lowest_charge": 0.294886},
+  {"room_to_stop": true, "seed": 13, "throughput": 2078, "away": 6.47443, "drive": 0.352794, "reach": 0.151785, "port": 0.274461, "charge": 0.130493, "wait": 0.0904669, "broken": 0, "lowest_charge": 0.296796},
+  {"room_to_stop": false, "seed": 14, "throughput": 2156, "away": 6.73966, "drive": 0.369605, "reach": 0.159383, "port": 0.284294, "charge": 0.0976097, "wait": 0.0891081, "broken": 0, "lowest_charge": 0.296478},
+  {"room_to_stop": true, "seed": 14, "throughput": 2039, "away": 6.7302, "drive": 0.385167, "reach": 0.150075, "port": 0.268844, "charge": 0.0952451, "wait": 0.100669, "broken": 0, "lowest_charge": 0.293368},
+  {"room_to_stop": false, "seed": 15, "throughput": 2031, "away": 6.50388, "drive": 0.354459, "reach": 0.148154, "port": 0.26858, "charge": 0.143705, "wait": 0.0851021, "broken": 0, "lowest_charge": 0.292016},
+  {"room_to_stop": true, "seed": 15, "throughput": 2051, "away": 6.56712, "drive": 0.35016, "reach": 0.149996, "port": 0.271235, "charge": 0.140788, "wait": 0.0878212, "broken": 0, "lowest_charge": 0.295546},
+  {"room_to_stop": false, "seed": 16, "throughput": 2227, "away": 6.34843, "drive": 0.387256, "reach": 0.162878, "port": 0.293997, "charge": 0.0588348, "wait": 0.0970338, "broken": 0, "lowest_charge": 0.294705},
+  {"room_to_stop": true, "seed": 16, "throughput": 2182, "away": 6.37835, "drive": 0.391912, "reach": 0.159602, "port": 0.288794, "charge": 0.0566043, "wait": 0.103087, "broken": 0, "lowest_charge": 0.294659}
 ]

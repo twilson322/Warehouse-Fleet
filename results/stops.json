@@ -1,4 +1,4 @@
 [
-  {"room_to_stop": false, "stops": 300, "with_collision": 34, "closest": 0, "throughput": 2411.96, "dug": 2.83725, "drive": 0.350931, "hoist": 0.265599, "port": 0.211926, "charge": 0.076352, "wait": 0.095192, "broken": 0, "lowest_charge": 0.283836},
-  {"room_to_stop": true, "stops": 300, "with_collision": 0, "closest": 1, "throughput": 2381.61, "dug": 2.81648, "drive": 0.351819, "hoist": 0.259897, "port": 0.210056, "charge": 0.0759527, "wait": 0.102275, "broken": 0, "lowest_charge": 0.277061}
+  {"room_to_stop": false, "stops": 300, "with_collision": 11, "closest": 0, "throughput": 2266.27, "away": 6.60791, "drive": 0.387062, "reach": 0.163468, "port": 0.298705, "charge": 0.0557828, "wait": 0.0949814, "broken": 0, "lowest_charge": 0.294436},
+  {"room_to_stop": true, "stops": 300, "with_collision": 0, "closest": 1, "throughput": 2165.1, "away": 6.61835, "drive": 0.395328, "reach": 0.156863, "port": 0.286068, "charge": 0.0573722, "wait": 0.104369, "broken": 0, "lowest_charge": 0.2949}
 ]

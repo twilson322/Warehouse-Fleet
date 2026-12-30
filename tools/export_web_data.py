@@ -17,13 +17,13 @@ import numpy as np
 from page_export import load, require, rounded, write
 
 BREAKDOWN_MINUTES = 15
-OPENING = {"size": 12, "stackHeight": 5, "robots": 11, "ports": 6, "chargers": 4, "seed": 3}
+OPENING = {"size": 14, "levels": 4, "robots": 9, "ports": 6, "chargers": 4, "seed": 3}
 STOP = {
     "start": 200,
     "pace": 3,
     "slow": 0.5,
     "mostTries": 80,
-    "setup": {"size": 24, "robots": 36, "ports": 14, "chargers": 8, "seed": 5},
+    "setup": {"size": 24, "robots": 18, "ports": 18, "chargers": 6, "seed": 5},
 }
 
 
@@ -56,11 +56,11 @@ def engine_constant(name):
 
 
 def first(row):
-    return np.mean(row["dug"][:2])
+    return np.mean(row["away"][:2])
 
 
 def last(row):
-    return np.mean(row["dug"][-2:])
+    return np.mean(row["away"][-2:])
 
 
 def above(rows, key):
@@ -95,13 +95,13 @@ def rule(r):
 
 def load_results():
     robot, robot_parameters = load("robot")
-    stops, margins, ports, digging, waiting, breakdowns, conflicts, scaling, tuning, game = (
+    stops, margins, ports, sorting, waiting, breakdowns, conflicts, scaling, tuning, game = (
         study(name)
         for name in (
             "stops",
             "margins",
             "ports",
-            "digging",
+            "sorting",
             "waiting",
             "breakdowns",
             "conflicts",
@@ -116,11 +116,10 @@ def load_results():
         for room in (False, True)
     )
     margin_cost = 100 * (1 - roomy_rate / tight_rate)
-    sizes, rate, waits, charge, drive, hoist, port = mean_by(
-        scaling, "robots", "throughput", "wait", "charge", "drive", "hoist", "port"
+    sizes, rate, waits, charge, drive, reach, port = mean_by(
+        scaling, "robots", "throughput", "wait", "charge", "drive", "reach", "port"
     )
-    sixty = int(np.where(sizes == 60)[0][0])
-    bend = int(np.where(sizes == 80)[0][0])
+    peak = int(rate.argmax())
     touching = sum(row["touching"] for row in scaling)
     port_counts = column(ports, "ports")
     port_rate = column(ports, "throughput")
@@ -128,8 +127,8 @@ def load_results():
     broken_shifts = [row for row in breakdowns if row["breakdowns"]]
     per_hour = np.array([60 / m if m else 0 for m in minutes])
     order = per_hour.argsort()
-    even, usual, steep = digging
-    hours = len(even["dug"])
+    even, usual, steep = sorting
+    hours = len(even["away"])
     counts = sorted({row["robots"] for row in conflicts})
     by_count = {n: [row for row in conflicts if row["robots"] == n] for n in counts}
     solved = {n: [row for row in rows if row["by_conflict"] > 0] for n, rows in by_count.items()}
@@ -161,10 +160,9 @@ def load_results():
         waits=waits,
         charge=charge,
         drive=drive,
-        hoist=hoist,
+        reach=reach,
         port=port,
-        sixty=sixty,
-        bend=bend,
+        peak=peak,
         touching=touching,
         port_counts=port_counts,
         port_rate=port_rate,
@@ -205,20 +203,20 @@ def stops_table(results, numbers):
     }
 
 
-def digging_chart(results):
+def sorting_chart(results):
     return line(
         np.arange(1, results.hours + 1),
         "Hours into the shift",
-        "Bins dug out per order",
+        "Seconds from the shelf to a port",
         [
-            ("All bins equally popular", rounded(results.even["dug"], 2)),
-            ("Some bins more popular", rounded(results.usual["dug"], 2)),
-            ("A few bins get most orders", rounded(results.steep["dug"], 2)),
+            ("All bins equally popular", rounded(results.even["away"], 2)),
+            ("Some bins more popular", rounded(results.usual["away"], 2)),
+            ("A few bins get most orders", rounded(results.steep["away"], 2)),
         ],
         digits=1,
         xTicks=[1, 4, 8, 12],
-        yRange=[0, 5],
-        yTicks=[0, 1, 2, 3, 4, 5],
+        yRange=[0, 8],
+        yTicks=[0, 2, 4, 6, 8],
     )
 
 
@@ -244,7 +242,6 @@ def conflicts_table(results):
 
 
 def check_claims(results):
-    knee = int(np.where(results.port_counts == 18)[0][0])
     loads = column(results.waiting, "orders")
     median = column(results.waiting, "median")
     calm = int(np.where(loads == 900)[0][0])
@@ -257,13 +254,14 @@ def check_claims(results):
     )
     require(results.tight["with_collision"] > 10, "tight booking no longer causes collisions")
     require(
-        results.rate[results.bend] / results.rate[results.bend - 1] > 1.08
-        and results.rate[-1] / results.rate[results.bend] < 1.09
-        and (results.waits[-1] > 2 * results.waits[results.sixty]),
-        "the fleet no longer levels off near 80 robots",
+        (np.diff(results.rate[: results.peak + 1]) > 0).all()
+        and results.rate[-1] < 0.9 * results.rate[results.peak]
+        and results.waits[-1] > 2 * results.waits[results.peak],
+        "a crowded floor no longer delivers less",
     )
     require(
-        (results.fresh_best > results.fresh_hand).all(), "the tuned rules lose on a fresh shift"
+        results.fresh_best.mean() > 1.02 * results.fresh_hand.mean(),
+        "the tuned rules are no better on fresh shifts",
     )
     require(0 < results.margin_cost < 3, "room to stop costs more than the text says")
     require(
@@ -271,37 +269,31 @@ def check_claims(results):
         "planning in turn failed on a problem",
     )
     require(
-        1.7 < results.port_rate[1] / results.port_rate[0] < 2.1
-        and results.port_rate[-1] / results.port_rate[knee] < 1.2,
+        results.port_rate[-2] > 1.4 * results.port_rate[0]
+        and results.port_rate[-1] < 1.02 * results.port_rate[-2],
         "the ports text no longer holds",
     )
     require(
-        results.even["dug"][-1] > 0.93 * results.even["dug"][0]
+        results.even["away"][-1] > 0.93 * results.even["away"][0]
         and last(results.usual) < 0.95 * first(results.usual),
-        "the digging text no longer holds",
+        "the sorting text no longer holds",
     )
     require(
-        0.4
-        < np.mean(results.steep["throughput"][1:]) / np.mean(results.usual["throughput"][1:])
-        < 0.55,
-        "popular bins no longer halve the throughput",
+        np.mean(results.steep["throughput"][1:]) < 0.4 * np.mean(results.usual["throughput"][1:]),
+        "a few very popular bins no longer hold the fleet back",
     )
     require(median[full] > 4 * median[calm], "the fleet is no longer full at the highest load")
     require(
         results.robot.largestError < 0.03 and results.robot.slowestLate <= 0,
         "the reduced model is off by over 3% or the detailed robot is late",
     )
-    require(
-        abs(results.robot.fastestGripped - results.robot_parameters.drive.acceleration_mps2)
-        < 1e-06,
-        "the fleet no longer uses the fastest setting that grips",
-    )
+    used = results.robot_parameters.drive.acceleration_mps2
+    require(used < results.robot.fastestGripped < 1.25 * used, "the fleet no longer stays just below the slip")
 
 
 def numbers_for_text(results):
     defaults = engine_defaults()
-    peak = int(results.rate.argmax())
-    small = 0
+    peak = results.peak
     breakdown_cost = 100 * (
         1
         - results.broken_rate[results.minutes == BREAKDOWN_MINUTES][0]
@@ -318,19 +310,15 @@ def numbers_for_text(results):
         "peakRobots": f"{results.sizes[peak]:g}",
         "gridSize": f"{defaults['width']:g}",
         "ports": f"{defaults['ports']:g}",
-        "kneeRobots": f"{results.sizes[results.bend]:g}",
-        "kneeEach": f"{results.rate[results.bend] / results.sizes[results.bend]:.0f}",
-        "smallFleet": f"{results.sizes[small]:g}",
-        "smallEach": f"{results.rate[small] / results.sizes[small]:.0f}",
-        "sixtyRobots": "60",
-        "largeFleetWait": f"{100 * results.waits[-1]:.0f}",
-        "sixtyWait": f"{100 * results.waits[results.sixty]:.0f}",
+        "peakWait": f"{100 * results.waits[peak]:.0f}",
+        "largestFleetRate": f"{results.rate[-1]:,.0f}",
+        "largestFleetWait": f"{100 * results.waits[-1]:.0f}",
         "stops": str(results.roomy["stops"]),
         "tightHits": str(results.tight["with_collision"]),
         "marginCost": f"{results.margin_cost:.1f}",
         "tightThroughput": f"{results.tight_rate:,.0f}",
         "roomyThroughput": f"{results.roomy_rate:,.0f}",
-        "stackHeight": f"{defaults['stack_height']:g}",
+        "levels": f"{defaults['levels']:g}",
         "reaction": f"{defaults['reaction']:g}",
         "service": f"{defaults['service']:g}",
         "breakdownMinutes": str(BREAKDOWN_MINUTES),
@@ -345,8 +333,11 @@ def numbers_for_text(results):
         "searchMany": str(len(results.solved[16])),
         "candidates": str(len(results.tuning["candidates"])),
         "freshShifts": str(len(results.fresh_best)),
+        "freshWins": str(int((results.fresh_best > results.fresh_hand).sum())),
         "freshGain": f"{fresh_gain:.1f}",
         "moveError": f"{math.ceil(1000 * results.robot.largestError) / 10:.1f}",
+        "slipsAt": f"{min(a for a, g in zip(results.robot.accelerations, results.robot.gripped) if not g):.1f}",
+        "acceleration": f"{results.robot_parameters.drive.acceleration_mps2:g}",
         "robotKg": f"{results.robot_parameters.robot.mass_kg:g}",
         "binKg": f"{results.robot_parameters.robot.binMass_kg:g}",
         "pitchCm": f"{100 * results.robot_parameters.grid.pitch_m:g}",
@@ -373,8 +364,8 @@ def main(site_folder, registry_path):
             "Bins per hour",
             [("Bins per hour", rounded(results.rate, 0))],
             xTicks=rounded(results.sizes, 0),
-            yRange=[0, 3000],
-            yTicks=[0, 500, 1000, 1500, 2000, 2500, 3000],
+            yRange=[0, 2500],
+            yTicks=[0, 500, 1000, 1500, 2000, 2500],
         ),
         "time": line(
             results.sizes,
@@ -383,7 +374,7 @@ def main(site_folder, registry_path):
             [
                 (
                     "Driving, lifting and picking",
-                    percent(results.drive + results.hoist + results.port),
+                    percent(results.drive + results.reach + results.port),
                 ),
                 ("Waiting", percent(results.waits)),
                 ("Charging", percent(results.charge)),
@@ -407,10 +398,10 @@ def main(site_folder, registry_path):
             "Bins per hour",
             [("Bins per hour", rounded(results.broken_rate[results.order], 0))],
             xTicks=[0, 2, 4, 6, 8],
-            yRange=[0, 1200],
-            yTicks=[0, 300, 600, 900, 1200],
+            yRange=[0, 1500],
+            yTicks=[0, 300, 600, 900, 1200, 1500],
         ),
-        "digging": digging_chart(results),
+        "sorting": sorting_chart(results),
         "conflicts": conflicts_table(results),
         "tuning": {
             "type": "table",
@@ -428,8 +419,8 @@ def main(site_folder, registry_path):
         },
     }
     check = {
-        "robots": 30,
-        "ports": 12,
+        "robots": 25,
+        "ports": 24,
         "chargers": 8,
         "size": 28,
         "throughput": round(float(results.broken_rate[results.minutes == 0][0]), 1),

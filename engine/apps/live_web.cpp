@@ -12,26 +12,27 @@ namespace {
 constexpr int kSlots = 6, kMostRobots = 128, kValues = 4;
 std::unique_ptr<Warehouse> slots[kSlots];
 float sights[kMostRobots * kValues];
-float hoists[kMostRobots * 2];
+constexpr int kForkValues = 3;
+float forks[kMostRobots * kForkValues];
 int edge_cells[256];
 
-enum Look { kDrivingEmpty, kDrivingLoaded, kAtStack, kAtPort, kCharging, kBroken, kWaiting };
+enum Look { kDrivingEmpty, kDrivingLoaded, kAtShelf, kAtPort, kCharging, kBroken, kWaiting };
 
-Look lookOf(const Sight& shares) {
-  if (shares.broken)
+Look lookOf(const Sight& sight) {
+  if (sight.broken)
     return kBroken;
-  if (shares.drives)
-    return shares.carries ? kDrivingLoaded : kDrivingEmpty;
-  if (!shares.busy)
-    return shares.carries ? kDrivingLoaded : kWaiting;
-  return shares.task == Task::kPort ? kAtPort : shares.task == Task::kCharge ? kCharging : kAtStack;
+  if (sight.drives)
+    return sight.carries ? kDrivingLoaded : kDrivingEmpty;
+  if (!sight.busy)
+    return sight.carries ? kDrivingLoaded : kWaiting;
+  return sight.task == Task::kPort ? kAtPort : sight.task == Task::kCharge ? kCharging : kAtShelf;
 }
 }  // namespace
 
 extern "C" {
 
 void live_create(int slot, int size, int robots, int ports, int chargers, int seed,
-                 int room_to_stop, int stack_height) {
+                 int room_to_stop, int levels) {
   Parameters parameters;
   parameters.width = parameters.height = size;
   parameters.robots = std::min(robots, kMostRobots);
@@ -39,7 +40,7 @@ void live_create(int slot, int size, int robots, int ports, int chargers, int se
   parameters.chargers = chargers;
   parameters.seed = unsigned(seed);
   parameters.can_always_stop = room_to_stop;
-  parameters.stack_height = stack_height;
+  parameters.levels = levels;
   slots[slot] = std::make_unique<Warehouse>(parameters);
 }
 
@@ -52,12 +53,13 @@ int live_look(int slot, double time) {
   const Warehouse& warehouse = *slots[slot];
   const int robots = warehouse.parameters().robots;
   for (int n = 0; n < robots; ++n) {
-    const Sight shares = warehouse.look(n, time);
-    hoists[n * 2] = float(shares.hoist);
-    hoists[n * 2 + 1] = shares.carries;
-    sights[n * kValues] = float(shares.x);
-    sights[n * kValues + 1] = float(shares.y);
-    sights[n * kValues + 2] = float(lookOf(shares));
+    const Sight sight = warehouse.look(n, time);
+    forks[n * kForkValues] = float(sight.lift / warehouse.parameters().level_height);
+    forks[n * kForkValues + 1] = float(sight.reach);
+    forks[n * kForkValues + 2] = sight.carries;
+    sights[n * kValues] = float(sight.x);
+    sights[n * kValues + 1] = float(sight.y);
+    sights[n * kValues + 2] = float(lookOf(sight));
     sights[n * kValues + 3] = 0;
   }
   constexpr float kTouching = 1 - 1e-3f;  // cells between centers
@@ -71,12 +73,16 @@ int live_look(int slot, double time) {
 float* live_sights() {
   return sights;
 }
-// How far each robot's gripper is lowered, and whether it holds a bin, as of the last look.
-float* live_hoists() {
-  return hoists;
+// How many levels each robot's fork is raised, how far it is out along x, and whether it holds a
+// bin, as of the last look.
+float* live_forks() {
+  return forks;
 }
-int live_stack(int slot, int cell) {
-  return slots[slot]->stackSize(cell);
+int live_shelf(int slot, int cell) {
+  return slots[slot]->planner().isShelf(cell);
+}
+int live_stored(int slot, int cell, int level) {
+  return slots[slot]->binAt({cell, level}) >= 0;
 }
 
 double live_throughput(int slot, double from, double to) {

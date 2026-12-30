@@ -1,8 +1,8 @@
 [
-  {"ports": 6, "throughput": 792, "dug": 2.97727, "drive": 0.146397, "hoist": 0.0896816, "port": 0.0696559, "charge": 0.0848299, "wait": 0.609436, "broken": 0, "lowest_charge": 0.292763},
-  {"ports": 12, "throughput": 1480, "dug": 2.97635, "drive": 0.264749, "hoist": 0.172875, "port": 0.130312, "charge": 0.0976141, "wait": 0.33445, "broken": 0, "lowest_charge": 0.287932},
-  {"ports": 18, "throughput": 1971, "dug": 2.85794, "drive": 0.31532, "hoist": 0.226487, "port": 0.17371, "charge": 0.184955, "wait": 0.0995283, "broken": 0, "lowest_charge": 0.244859},
-  {"ports": 24, "throughput": 2107, "dug": 2.785, "drive": 0.301757, "hoist": 0.236976, "port": 0.185354, "charge": 0.194556, "wait": 0.0813584, "broken": 0, "lowest_charge": 0.277061},
-  {"ports": 30, "throughput": 2202, "dug": 2.86876, "drive": 0.303638, "hoist": 0.253847, "port": 0.193526, "charge": 0.167289, "wait": 0.0816991, "broken": 0, "lowest_charge": 0.258194},
-  {"ports": 36, "throughput": 2218, "dug": 2.73309, "drive": 0.289961, "hoist": 0.248861, "port": 0.195097, "charge": 0.192, "wait": 0.0740808, "broken": 0, "lowest_charge": 0.251049}
+  {"ports": 20, "throughput": 1344, "away": 6.64125, "drive": 0.416303, "reach": 0.0982721, "port": 0.177473, "charge": 0.0995321, "wait": 0.20842, "broken": 0, "lowest_charge": 0.292763},
+  {"ports": 24, "throughput": 1549, "away": 7.33132, "drive": 0.432117, "reach": 0.111332, "port": 0.20446, "charge": 0.106486, "wait": 0.145606, "broken": 0, "lowest_charge": 0.294247},
+  {"ports": 28, "throughput": 1880, "away": 7.21852, "drive": 0.396973, "reach": 0.135835, "port": 0.248694, "charge": 0.108029, "wait": 0.110469, "broken": 0, "lowest_charge": 0.294487},
+  {"ports": 32, "throughput": 2018, "away": 6.83253, "drive": 0.370167, "reach": 0.145644, "port": 0.266039, "charge": 0.119944, "wait": 0.0982053, "broken": 0, "lowest_charge": 0.293865},
+  {"ports": 36, "throughput": 2137, "away": 6.64038, "drive": 0.363239, "reach": 0.154909, "port": 0.282395, "charge": 0.106713, "wait": 0.0927446, "broken": 0, "lowest_charge": 0.2949},
+  {"ports": 40, "throughput": 2135, "away": 6.41927, "drive": 0.355523, "reach": 0.154036, "port": 0.282131, "charge": 0.117779, "wait": 0.0905316, "broken": 0, "lowest_charge": 0.298102}
 ]

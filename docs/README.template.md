@@ -1,11 +1,11 @@
 # Warehouse Robots
 
-Up to {largestFleet} robots that dig out, fetch and return bins on a rail grid without touching, even when one breaks down. A MATLAB model of one robot sets how it may drive, and a C++ engine plans the fleet.
+Up to {largestFleet} robots that fetch and return bins between shelves without touching, even when one breaks down. A MATLAB model of one robot sets how it may drive, and a C++ engine plans the fleet.
 
 The project is built in three parts:
 
-1. **One robot**: wheel slip, weight transfer, motors and battery, and a reduced model checked against it (MATLAB).
-2. **The fleet**: buried bins, charging, random orders, and prioritized safe-interval path planning for up to {largestFleet} robots, compared with conflict-based search (C++).
+1. **One robot**: a mast on four steered wheels, with wheel slip, weight transfer, motors and battery, and a reduced model checked against it (MATLAB).
+2. **The fleet**: shelves and aisles, charging, random orders, and prioritized safe-interval path planning for up to {largestFleet} robots, compared with conflict-based search (C++).
 3. **When things go wrong**: bookings that let the whole fleet stop at any moment, recovery from breakdowns, and tuning of the fleet's rules on shifts it is not scored on (C++).
 
 Project page, with the engine running live: {siteUrl}
@@ -13,7 +13,7 @@ Project page, with the engine running live: {siteUrl}
 ## Results
 
 - {collisions} robots touching in {missions} missions, checked by a replay that shares no code with the engine.
-- {peakThroughput} bins per hour at most, with {peakRobots} robots and {ports} ports on a {gridSize} by {gridSize} grid.
+- {peakThroughput} bins per hour at most, with {peakRobots} robots and {ports} ports on a floor of {gridSize} by {gridSize} cells.
 - Stopping the fleet at {stops} random moments causes {tightHits} collisions when cells are booked for planned times only, and none with room to stop, which costs {marginCost}% of throughput.
 - A breakdown every {breakdownMinutes} minutes costs {breakdownCost}% of throughput.
 - The reduced robot stays within {moveError}% of the detailed one.
@@ -26,7 +26,7 @@ The fleet needs CMake and a C++17 compiler.
 cmake -S engine -B build
 cmake --build build
 ./build/engine_tests
-./build/shift --robots 60 --hours 2 --failure-minutes 30 --log shift.txt
+./build/shift --robots 40 --hours 2 --failure-minutes 30 --log shift.txt
 ./build/check_log shift.txt
 ./build/study              # every study, about an hour on two cores, or name one
 ```

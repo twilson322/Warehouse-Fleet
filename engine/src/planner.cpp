@@ -7,16 +7,19 @@
 namespace fleet {
 namespace {
 constexpr double kTiny = 1e-7;
+constexpr double kUnreachable = 1e9;
 }
 
 Planner::Planner(const Parameters& parameters)
     : width_(parameters.width),
       height_(parameters.height),
-      swap_(parameters.wheel_swap),
+      turn_(parameters.wheel_turn),
       reaction_(parameters.can_always_stop ? parameters.reaction : 0),
       can_always_stop_(parameters.can_always_stop),
       motion_(parameters),
       tables_(parameters.width * parameters.height),
+      shelf_(size_t(parameters.width * parameters.height), 0),
+      drives_(std::make_shared<std::vector<std::vector<double>>>(parameters.width * parameters.height)),
       best_(parameters.width * parameters.height) {}
 
 Booking Planner::occupancy(const Move& move, int k, double depart) const {
@@ -49,11 +52,67 @@ Planner::Gap Planner::gapAt(int cell, size_t index) const {
 }
 
 double Planner::emptyDrive(int from, int to, int axis) const {
-  const int dx = std::abs(x(from) - x(to));
-  const int dy = std::abs(y(from) - y(to));
-  const int swaps =
-      (dx > 0 && dy > 0) + ((axis == 2 && dx > 0 && dy == 0) || (axis == 1 && dy > 0 && dx == 0));
-  return motion_.duration(dx) + motion_.duration(dy) + swaps * swap_;
+  const double time = drivesTo(to)[size_t(3 * from + axis)];
+  return time < kUnreachable ? time : kNever;
+}
+
+void Planner::standShelf(int cell) {
+  shelf_[size_t(cell)] = 1;
+  drives_ = std::make_shared<std::vector<std::vector<double>>>(size_t(cells()));
+}
+
+// Searches outward from the goal, one straight run at a time. The wheels may point any way at the
+// goal, and a robot whose wheels point across the next run turns them first.
+const std::vector<double>& Planner::drivesTo(int goal) const {
+  std::vector<double>& times = (*drives_)[size_t(goal)];
+  if (!times.empty()) {
+    return times;
+  }
+  std::vector<double> best(size_t(3 * cells()), kUnreachable);
+  using Entry = std::pair<double, int>;  // time, and 3 * cell + axis
+  std::priority_queue<Entry, std::vector<Entry>, std::greater<>> open;
+  const auto offer = [&](int state, double time) {
+    if (time < best[size_t(state)] - kTiny) {
+      best[size_t(state)] = time;
+      open.push({time, state});
+    }
+  };
+  for (int axis = 0; axis < 3; ++axis) {
+    offer(3 * goal + axis, 0);
+  }
+  constexpr int kSteps[4][2] = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+  while (!open.empty()) {
+    const auto [time, state] = open.top();
+    open.pop();
+    if (time > best[size_t(state)] + kTiny) {
+      continue;
+    }
+    const int here = state / 3;
+    const int axis_after = state % 3;  // the run that ends here left the wheels this way
+    if (axis_after == 0) {
+      continue;
+    }
+    for (const auto& step : kSteps) {
+      if ((step[1] == 0 ? 1 : 2) != axis_after) {
+        continue;
+      }
+      for (int count = 1;; ++count) {
+        const int from_x = x(here) + step[0] * count;
+        const int from_y = y(here) + step[1] * count;
+        if (from_x < 0 || from_x >= width_ || from_y < 0 || from_y >= height_ ||
+            isShelf(cell(from_x, from_y))) {
+          break;
+        }
+        const int from = cell(from_x, from_y);
+        const double whole = time + motion_.duration(count);
+        for (int axis = 0; axis < 3; ++axis) {
+          offer(3 * from + axis, whole + (axis != 0 && axis != axis_after ? turn_ : 0));
+        }
+      }
+    }
+  }
+  times = std::move(best);
+  return times;
 }
 
 // Earliest departure at which the move passes every cell between other robots' bookings and arrives
@@ -225,8 +284,8 @@ void Planner::expand(int index) {
   const Node node = nodes_[index];
   for (const Direction& direction : kDirections) {
     const int axis = direction.y == 0 ? 1 : 2;
-    const bool has_to_swap = node.axis != 0 && node.axis != axis;
-    const double ready = node.time + (has_to_swap ? swap_ : 0);
+    const bool has_to_turn = node.axis != 0 && node.axis != axis;
+    const double ready = node.time + (has_to_turn ? turn_ : 0);
     path_.assign(1, node.cell);
     for (int cells = 1;; ++cells) {
       const int next_x = x(node.cell) + direction.x * cells;
@@ -235,6 +294,9 @@ void Planner::expand(int index) {
         break;
       }
       const int next = cell(next_x, next_y);
+      if (isShelf(next)) {
+        break;
+      }
       const auto& table = tables_[next];
       const bool closed_for_good =
           !table.empty() && table.back().leave >= kNever && table.back().enter <= ready;

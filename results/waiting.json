@@ -1,10 +1,10 @@
 [
-  {"orders": 200, "median": 53.9976, "slow": 131.064, "throughput": 192.571, "dug": 2.81751, "drive": 0.0442385, "hoist": 0.0428428, "port": 0.0339513, "charge": 0.0645116, "wait": 0.814456, "broken": 0, "lowest_charge": 0.226837},
-  {"orders": 400, "median": 58.2971, "slow": 137.552, "throughput": 395.143, "dug": 2.88865, "drive": 0.094166, "hoist": 0.0909302, "port": 0.0695354, "charge": 0.0881886, "wait": 0.65718, "broken": 0, "lowest_charge": 0.280857},
-  {"orders": 600, "median": 60.0556, "slow": 140.999, "throughput": 591.714, "dug": 2.85659, "drive": 0.144119, "hoist": 0.135794, "port": 0.104185, "charge": 0.1179, "wait": 0.498003, "broken": 0, "lowest_charge": 0.287396},
-  {"orders": 700, "median": 61.9966, "slow": 144.549, "throughput": 698, "dug": 2.86738, "drive": 0.175049, "hoist": 0.160133, "port": 0.122776, "charge": 0.127177, "wait": 0.414865, "broken": 0, "lowest_charge": 0.287078},
-  {"orders": 800, "median": 64.1215, "slow": 150.493, "throughput": 798.571, "dug": 2.92129, "drive": 0.206408, "hoist": 0.185945, "port": 0.140604, "charge": 0.150931, "wait": 0.316112, "broken": 0, "lowest_charge": 0.285841},
-  {"orders": 900, "median": 67.2195, "slow": 157.033, "throughput": 909.143, "dug": 2.85607, "drive": 0.235828, "hoist": 0.20885, "port": 0.159868, "charge": 0.169966, "wait": 0.225488, "broken": 0, "lowest_charge": 0.228218},
-  {"orders": 1000, "median": 91.1993, "slow": 227.159, "throughput": 996.571, "dug": 2.88389, "drive": 0.265394, "hoist": 0.230427, "port": 0.175344, "charge": 0.181315, "wait": 0.14752, "broken": 0, "lowest_charge": 0.153079},
-  {"orders": 1100, "median": 324.397, "slow": 719.932, "throughput": 1064.86, "dug": 2.85699, "drive": 0.284242, "hoist": 0.245628, "port": 0.187336, "charge": 0.183742, "wait": 0.0990526, "broken": 0, "lowest_charge": 0.219025}
+  {"orders": 300, "median": 43.6775, "slow": 57.6223, "throughput": 287.143, "away": 5.97328, "drive": 0.077144, "reach": 0.0341959, "port": 0.0606755, "charge": 0.0587346, "wait": 0.76925, "broken": 0, "lowest_charge": 0.296165},
+  {"orders": 600, "median": 44.3588, "slow": 63.5029, "throughput": 596, "away": 5.98028, "drive": 0.156339, "reach": 0.0709648, "port": 0.125867, "charge": 0.0973121, "wait": 0.549517, "broken": 0, "lowest_charge": 0.295651},
+  {"orders": 900, "median": 45.6287, "slow": 79.186, "throughput": 897.143, "away": 5.99281, "drive": 0.233284, "reach": 0.107086, "port": 0.189389, "charge": 0.124992, "wait": 0.34525, "broken": 0, "lowest_charge": 0.294391},
+  {"orders": 1000, "median": 46.4793, "slow": 89.7675, "throughput": 999.429, "away": 5.97321, "drive": 0.259198, "reach": 0.121115, "port": 0.211102, "charge": 0.139689, "wait": 0.268896, "broken": 0, "lowest_charge": 0.293956},
+  {"orders": 1100, "median": 47.3689, "slow": 99.5156, "throughput": 1102.86, "away": 5.97869, "drive": 0.279891, "reach": 0.13121, "port": 0.232826, "charge": 0.143885, "wait": 0.212188, "broken": 0, "lowest_charge": 0.296199},
+  {"orders": 1200, "median": 49.624, "slow": 121.082, "throughput": 1208.57, "away": 5.97377, "drive": 0.299779, "reach": 0.144024, "port": 0.255117, "charge": 0.148945, "wait": 0.152136, "broken": 0, "lowest_charge": 0.295697},
+  {"orders": 1300, "median": 57.3837, "slow": 189.616, "throughput": 1301.14, "away": 5.957, "drive": 0.307475, "reach": 0.154687, "port": 0.274735, "charge": 0.15161, "wait": 0.111493, "broken": 0, "lowest_charge": 0.29424},
+  {"orders": 1400, "median": 298.893, "slow": 537.076, "throughput": 1366.86, "away": 5.9925, "drive": 0.307172, "reach": 0.163317, "port": 0.28863, "charge": 0.155609, "wait": 0.0852715, "broken": 0, "lowest_charge": 0.294399}
 ]

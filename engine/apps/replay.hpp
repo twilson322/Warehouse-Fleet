@@ -25,7 +25,7 @@ struct Closest {
 };
 
 inline double driven(const Run& run, int cells, double t) {
-  const double top = 3.0, a = 1.4, pitch = 0.5;
+  const double top = 2.5, a = 1.2, pitch = 0.8;
   const double length = cells * pitch, peak = std::min(top, std::sqrt(a * length));
   const double whole = length / peak + peak / a;
   const auto planned = [&](double s) {

@@ -49,17 +49,17 @@ int main(int argc, char** argv) {
   const double took =
       std::chrono::duration<double>(std::chrono::steady_clock::now() - began).count();
   const Shares shares = warehouse.shares(start, end);
-  double dug = 0;
+  double away = 0;
   for (const auto& delivery : warehouse.deliveries()) {
-    dug += delivery.dug;
+    away += delivery.away;
   }
-  std::printf("%.0f bins per hour, %zu delivered, %.2f bins dug out per order\n",
+  std::printf("%.0f bins per hour, %zu delivered, shelves %.1f s from a port\n",
               warehouse.throughput(start, end), warehouse.deliveries().size(),
-              dug / double(warehouse.deliveries().size()));
+              away / double(warehouse.deliveries().size()));
   std::printf(
-      "driving %.0f%%  hoisting %.0f%%  at ports %.0f%%  charging %.0f%%  waiting %.0f%%  broken "
+      "driving %.0f%%  reaching %.0f%%  at ports %.0f%%  charging %.0f%%  waiting %.0f%%  broken "
       "%.1f%%\n",
-      100 * shares.drive, 100 * shares.hoist, 100 * shares.port, 100 * shares.charge,
+      100 * shares.drive, 100 * shares.reach, 100 * shares.port, 100 * shares.charge,
       100 * shares.wait, 100 * shares.broken);
   std::printf(
       "lowest charge %.0f%%, %d plans without a route, %zu breakdowns, computed in %.1f s\n",
